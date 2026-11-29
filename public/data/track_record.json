@@ -1,29 +1,29 @@
 {
- "generatedAt": "2026-11-23T12:38:05.940Z",
+ "generatedAt": "2026-11-29T21:18:25.266Z",
  "method": {
   "forecastPoint": "決着の24時間前の市場価格",
   "minVotesForJapan": 3,
   "note": "多肢イベントは題名が名指ししているサブ市場で採点する（markets[0] も本命も使わない。特定できないものは採点しない）"
  },
  "summary": {
-  "worldScored": 494,
-  "worldHits": 461,
+  "worldScored": 524,
+  "worldHits": 489,
   "worldAccuracy": 93,
   "japanScored": 6,
   "japanHits": 3,
   "japanAccuracy": 50,
   "skipped": {
-   "api": 101,
-   "unresolved": 15,
-   "noHistory": 1,
+   "api": 104,
+   "unresolved": 13,
+   "noHistory": 328,
    "noMarket": 0,
    "noTarget": 3
   }
  },
  "breakdown": {
   "all": {
-   "n": 494,
-   "hits": 461,
+   "n": 524,
+   "hits": 489,
    "accuracy": 93
   },
   "sports": {
@@ -32,31 +32,31 @@
    "accuracy": 70
   },
   "nonSports": {
-   "n": 467,
-   "hits": 442,
+   "n": 497,
+   "hits": 470,
    "accuracy": 95
   },
   "excludingDegenerate": {
-   "n": 176,
-   "hits": 143,
+   "n": 188,
+   "hits": 153,
    "accuracy": 81
   },
   "nonSportsExcludingDegenerate": {
-   "n": 151,
-   "hits": 126,
+   "n": 163,
+   "hits": 136,
    "accuracy": 83
   }
  },
  "calibration": [
   {
    "band": "0-19%",
-   "n": 241,
+   "n": 256,
    "happenedRate": 3
   },
   {
    "band": "20-39%",
-   "n": 25,
-   "happenedRate": 20
+   "n": 26,
+   "happenedRate": 23
   },
   {
    "band": "40-59%",
@@ -70,7 +70,7 @@
   },
   {
    "band": "80-100%",
-   "n": 184,
+   "n": 198,
    "happenedRate": 99
   }
  ],
@@ -93,8 +93,8 @@
    "closedAt": "2027-01-01T04:59:00.000Z",
    "world": {
     "prob": 2,
-    "at": "2026-11-22T12:00:19.000Z",
-    "points": 231,
+    "at": "2026-11-28T21:00:34.000Z",
+    "points": 237,
     "usedFallback": false
    },
    "japan": null,
@@ -116,8 +116,8 @@
    "closedAt": "2027-01-01T04:59:00.000Z",
    "world": {
     "prob": 1,
-    "at": "2026-11-22T12:00:20.000Z",
-    "points": 225,
+    "at": "2026-11-28T21:00:35.000Z",
+    "points": 232,
     "usedFallback": false
    },
    "japan": null,
@@ -140,7 +140,7 @@
    "world": {
     "prob": 38,
     "at": "2026-11-18T21:00:29.000Z",
-    "points": 203,
+    "points": 159,
     "usedFallback": false
    },
    "japan": null,
@@ -152,18 +152,18 @@
    "isDegenerate": false
   },
   {
-   "id": "983634",
-   "slug": "will-laptop-flip-trump-by",
-   "titleJa": "経済・市場予測: Will LAPTOP flip TRUMP by December 31, 2026?",
-   "category": "economy",
+   "id": "1374448",
+   "slug": "jensen-huang-rejoins-nvidia-byptptpt",
+   "titleJa": "ジェンスン・フアン氏は2026年11月までにエヌビディアCEOに「再就任」するか？",
+   "category": "tech",
    "endDate": "2028-01-01T04:59:00+00:00",
-   "subject": "December 31, 2026",
-   "marketId": "4340012",
-   "closedAt": "2026-09-09T15:33:00.000Z",
+   "subject": "November 30, 2026",
+   "marketId": "6998284",
+   "closedAt": "2026-11-23T16:00:21.689Z",
    "world": {
-    "prob": 16,
-    "at": "2026-09-08T15:00:19.000Z",
-    "points": 16,
+    "prob": 2,
+    "at": "2026-11-22T15:00:14.000Z",
+    "points": 82,
     "usedFallback": false
    },
    "japan": null,
@@ -172,7 +172,15 @@
    "worldCorrect": false,
    "japanCorrect": null,
    "isSports": false,
-   "isDegenerate": false
+   "isDegenerate": false,
+   "correction": {
+    "date": "2026-11-29",
+    "before": {
+     "prob": 2,
+     "happened": false,
+     "worldCorrect": true
+    }
+   }
   },
   {
    "id": "912410",
@@ -186,7 +194,7 @@
    "world": {
     "prob": 21,
     "at": "2026-11-18T21:00:25.000Z",
-    "points": 205,
+    "points": 161,
     "usedFallback": false
    },
    "japan": null,
@@ -196,52 +204,6 @@
    "japanCorrect": null,
    "isSports": false,
    "isDegenerate": false
-  },
-  {
-   "id": "810896",
-   "slug": "russia-elections-united-russia-wins-every-region",
-   "titleJa": "経済・市場予測: Russia Elections: United Russia Wins Every Region?",
-   "category": "economy",
-   "endDate": "2027-10-01T03:59:00+00:00",
-   "subject": "Yes",
-   "marketId": "3399197",
-   "closedAt": "2026-09-25T14:24:45.000Z",
-   "world": {
-    "prob": 99,
-    "at": "2026-09-24T09:00:25.000Z",
-    "points": 112,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": true,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": false
-  },
-  {
-   "id": "255195",
-   "slug": "iran-leadership-change-by",
-   "titleJa": "経済・市場予測: Iran leadership change by September 30?",
-   "category": "economy",
-   "endDate": "2027-07-01T03:59:00+00:00",
-   "subject": "September 30",
-   "marketId": "2730675",
-   "closedAt": "2026-10-01T06:10:26.000Z",
-   "world": {
-    "prob": 0,
-    "at": "2026-09-30T03:00:16.000Z",
-    "points": 112,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": false,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": true
   },
   {
    "id": "1343940",
@@ -267,6 +229,29 @@
    "isDegenerate": false
   },
   {
+   "id": "994372",
+   "slug": "afc-asian-cup-2027-group-f-winner",
+   "titleJa": "サッカー日本代表は2027年アジア杯でグループFを首位突破できるか？",
+   "category": "economy",
+   "endDate": "2027-02-06T04:59:00+00:00",
+   "subject": "Japan",
+   "marketId": "4411361",
+   "closedAt": "2026-11-27T22:50:01.000Z",
+   "world": {
+    "prob": 2,
+    "at": "2026-11-26T18:00:13.000Z",
+    "points": 220,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
    "id": "158505",
    "slug": "clarity-act-signed-into-law-in-2026",
    "titleJa": "経済・市場予測: Clarity Act (H.R.3633) signed into law in 2026?",
@@ -277,8 +262,8 @@
    "closedAt": "2027-01-01T05:00:00.000Z",
    "world": {
     "prob": 0,
-    "at": "2026-11-22T12:00:22.000Z",
-    "points": 220,
+    "at": "2026-11-28T21:00:37.000Z",
+    "points": 230,
     "usedFallback": false
    },
    "japan": null,
@@ -301,7 +286,7 @@
    "world": {
     "prob": 100,
     "at": "2026-11-09T21:00:26.000Z",
-    "points": 135,
+    "points": 91,
     "usedFallback": false
    },
    "japan": null,
@@ -311,29 +296,6 @@
    "japanCorrect": null,
    "isSports": false,
    "isDegenerate": true
-  },
-  {
-   "id": "89582",
-   "slug": "what-price-will-chainlink-hit-before-2027",
-   "titleJa": "経済・市場予測: What price will Chainlink hit in 2026?: ↑ 14?",
-   "category": "economy",
-   "endDate": "2027-01-01T05:00:00+00:00",
-   "subject": "↑ 14",
-   "marketId": "3868013",
-   "closedAt": "2026-09-25T11:10:45.000Z",
-   "world": {
-    "prob": 63,
-    "at": "2026-09-24T06:00:15.000Z",
-    "points": 112,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": true,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": false
   },
   {
    "id": "48292",
@@ -345,9 +307,9 @@
    "marketId": "608362",
    "closedAt": "2027-01-01T04:59:00.000Z",
    "world": {
-    "prob": 0,
-    "at": "2026-11-22T12:00:18.000Z",
-    "points": 232,
+    "prob": 1,
+    "at": "2026-11-28T21:00:34.000Z",
+    "points": 239,
     "usedFallback": false
    },
    "japan": null,
@@ -356,7 +318,7 @@
    "worldCorrect": true,
    "japanCorrect": null,
    "isSports": false,
-   "isDegenerate": true
+   "isDegenerate": false
   },
   {
    "id": "118172",
@@ -369,8 +331,8 @@
    "closedAt": "2027-01-01T04:59:00.000Z",
    "world": {
     "prob": 1,
-    "at": "2026-11-22T12:00:20.000Z",
-    "points": 230,
+    "at": "2026-11-28T21:00:35.000Z",
+    "points": 237,
     "usedFallback": false
    },
    "japan": null,
@@ -394,29 +356,6 @@
     "prob": 99,
     "at": "2026-11-07T12:00:39.000Z",
     "points": 34,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": true,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": false
-  },
-  {
-   "id": "983507",
-   "slug": "laptop-airdrop-by",
-   "titleJa": "経済・市場予測: LAPTOP airdrop by ___?: September 30, 2026?",
-   "category": "economy",
-   "endDate": "2027-01-01T04:59:00+00:00",
-   "subject": "September 30, 2026",
-   "marketId": "4339186",
-   "closedAt": "2026-09-09T15:15:00.000Z",
-   "world": {
-    "prob": 88,
-    "at": "2026-09-08T15:00:16.000Z",
-    "points": 16,
     "usedFallback": false
    },
    "japan": null,
@@ -461,60 +400,14 @@
    "closedAt": "2027-01-01T04:59:00.000Z",
    "world": {
     "prob": 1,
-    "at": "2026-11-22T12:00:18.000Z",
-    "points": 231,
+    "at": "2026-11-28T21:00:34.000Z",
+    "points": 237,
     "usedFallback": false
    },
    "japan": null,
    "japanVotes": 0,
    "happened": false,
    "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": false
-  },
-  {
-   "id": "179546",
-   "slug": "trump-x-greenland-deal-signed-by-december-31",
-   "titleJa": "経済・市場予測: Trump x Greenland deal signed by September 23?",
-   "category": "economy",
-   "endDate": "2027-01-01T04:59:00+00:00",
-   "subject": "September 23",
-   "marketId": "4712116",
-   "closedAt": "2026-09-22T17:49:13.000Z",
-   "world": {
-    "prob": 85,
-    "at": "2026-09-21T15:00:17.000Z",
-    "points": 30,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": true,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": false
-  },
-  {
-   "id": "1054881",
-   "slug": "trump-renames-ai-by-september-30",
-   "titleJa": "経済・市場予測: Trump renames AI by September 30?",
-   "category": "economy",
-   "endDate": "2027-01-01T04:59:00+00:00",
-   "subject": "September 30",
-   "marketId": "4769494",
-   "closedAt": "2026-09-29T23:22:35.000Z",
-   "world": {
-    "prob": 27,
-    "at": "2026-09-28T21:00:23.000Z",
-    "points": 73,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": true,
-   "worldCorrect": false,
    "japanCorrect": null,
    "isSports": false,
    "isDegenerate": false
@@ -529,9 +422,9 @@
    "marketId": "567621",
    "closedAt": "2027-01-01T04:59:00.000Z",
    "world": {
-    "prob": 2,
-    "at": "2026-11-22T12:00:16.000Z",
-    "points": 232,
+    "prob": 1,
+    "at": "2026-11-28T21:00:32.000Z",
+    "points": 237,
     "usedFallback": false
    },
    "japan": null,
@@ -554,53 +447,7 @@
    "world": {
     "prob": 2,
     "at": "2026-11-04T21:00:42.000Z",
-    "points": 93,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": false,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": false
-  },
-  {
-   "id": "626860",
-   "slug": "how-many-fed-rate-hikes-in-2026-20260623190717369",
-   "titleJa": "経済・市場予測: How many Fed rate hikes in 2026?: 0 (0 bps)?",
-   "category": "economy",
-   "endDate": "2027-01-01T04:59:00+00:00",
-   "subject": "0 (0 bps)",
-   "marketId": "2657588",
-   "closedAt": "2026-09-16T20:05:42.000Z",
-   "world": {
-    "prob": 6,
-    "at": "2026-09-15T18:00:14.000Z",
-    "points": 112,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": false,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": false
-  },
-  {
-   "id": "192787",
-   "slug": "what-will-gold-gc-hit-by-end-of-december",
-   "titleJa": "経済・市場予測: What will Gold (GC) hit__ by end of December?: ↑ $5,000?",
-   "category": "economy",
-   "endDate": "2027-01-01T04:59:00+00:00",
-   "subject": "↑ $5,000",
-   "marketId": "3224927",
-   "closedAt": "2026-12-31T00:00:00.000Z",
-   "world": {
-    "prob": 2,
-    "at": "2026-11-22T12:00:20.000Z",
-    "points": 230,
+    "points": 50,
     "usedFallback": false
    },
    "japan": null,
@@ -622,8 +469,8 @@
    "closedAt": "2027-01-01T04:59:00.000Z",
    "world": {
     "prob": 0,
-    "at": "2026-11-22T12:00:15.000Z",
-    "points": 231,
+    "at": "2026-11-28T21:00:31.000Z",
+    "points": 237,
     "usedFallback": false
    },
    "japan": null,
@@ -644,38 +491,15 @@
    "marketId": "559651",
    "closedAt": "2027-01-01T04:59:00.000Z",
    "world": {
-    "prob": 2,
-    "at": "2026-11-22T12:00:18.000Z",
-    "points": 232,
+    "prob": 1,
+    "at": "2026-11-28T21:00:34.000Z",
+    "points": 238,
     "usedFallback": false
    },
    "japan": null,
    "japanVotes": 0,
    "happened": false,
    "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": false
-  },
-  {
-   "id": "1183118",
-   "slug": "katie-zacharia-out-as-press-secretary-by",
-   "titleJa": "経済・市場予測: Katie Zacharia out as Press Secretary by October 31?",
-   "category": "economy",
-   "endDate": "2027-01-01T04:59:00+00:00",
-   "subject": "October 31",
-   "marketId": "5650402",
-   "closedAt": "2026-10-16T22:57:02.000Z",
-   "world": {
-    "prob": 7,
-    "at": "2026-10-15T15:00:49.000Z",
-    "points": 24,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": true,
-   "worldCorrect": false,
    "japanCorrect": null,
    "isSports": false,
    "isDegenerate": false
@@ -692,7 +516,7 @@
    "world": {
     "prob": 0,
     "at": "2026-10-31T03:00:33.000Z",
-    "points": 60,
+    "points": 16,
     "usedFallback": false
    },
    "japan": null,
@@ -715,7 +539,7 @@
    "world": {
     "prob": 100,
     "at": "2026-11-01T21:00:18.000Z",
-    "points": 73,
+    "points": 30,
     "usedFallback": false
    },
    "japan": null,
@@ -738,12 +562,35 @@
    "world": {
     "prob": 0,
     "at": "2026-11-17T12:00:12.000Z",
-    "points": 197,
+    "points": 152,
     "usedFallback": false
    },
    "japan": null,
    "japanVotes": 0,
    "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1374088",
+   "slug": "fourth-jensen-huang-affair-reported-by-december-31",
+   "titleJa": "エヌビディアのジェンスン・フアンCEOに関する4件目の女性スキャンダルが年内に報じられるか？",
+   "category": "economy",
+   "endDate": "2027-01-01T04:59:00+00:00",
+   "subject": "December 31",
+   "marketId": "6997774",
+   "closedAt": "2026-11-27T00:30:57.541Z",
+   "world": {
+    "prob": 100,
+    "at": "2026-11-25T21:00:23.000Z",
+    "points": 111,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
    "worldCorrect": true,
    "japanCorrect": null,
    "isSports": false,
@@ -759,9 +606,9 @@
    "marketId": "2724048",
    "closedAt": "2027-01-01T04:59:00.000Z",
    "world": {
-    "prob": 2,
-    "at": "2026-11-22T12:00:15.000Z",
-    "points": 231,
+    "prob": 1,
+    "at": "2026-11-28T21:00:31.000Z",
+    "points": 238,
     "usedFallback": false
    },
    "japan": null,
@@ -771,6 +618,52 @@
    "japanCorrect": null,
    "isSports": false,
    "isDegenerate": false
+  },
+  {
+   "id": "1367877",
+   "slug": "new-nvidia-ceo-named-by-december-31-2026",
+   "titleJa": "エヌビディアは2026年末までにジェンスン・フアン氏の後任新CEOを指名するか？",
+   "category": "tech",
+   "endDate": "2027-01-01T04:59:00+00:00",
+   "subject": "Yes",
+   "marketId": "6977205",
+   "closedAt": "2026-11-27T00:41:38.328Z",
+   "world": {
+    "prob": 100,
+    "at": "2026-11-25T21:00:29.000Z",
+    "points": 116,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1372280",
+   "slug": "jensen-huang-admits-to-another-affair-by-december-31",
+   "titleJa": "エヌビディアCEOのジェンスン・フアンは年内に新たな女性問題を認めるか？",
+   "category": "economy",
+   "endDate": "2027-01-01T04:59:00+00:00",
+   "subject": "Yes",
+   "marketId": "6989178",
+   "closedAt": "2026-11-27T00:30:57.512Z",
+   "world": {
+    "prob": 100,
+    "at": "2026-11-26T00:00:19.000Z",
+    "points": 111,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
   },
   {
    "id": "1418687",
@@ -796,52 +689,6 @@
    "isDegenerate": false
   },
   {
-   "id": "103468",
-   "slug": "will-apple-release-a-foldable-iphone-before-2027",
-   "titleJa": "経済・市場予測: Will Apple release a foldable iPhone by September 15?",
-   "category": "economy",
-   "endDate": "2026-12-31T23:59:00+00:00",
-   "subject": "September 15",
-   "marketId": "4117966",
-   "closedAt": "2026-09-17T04:29:30.000Z",
-   "world": {
-    "prob": 0,
-    "at": "2026-09-16T03:00:13.000Z",
-    "points": 112,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": false,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": true
-  },
-  {
-   "id": "983493",
-   "slug": "laptop-fdv-above-one-day-after-launch",
-   "titleJa": "経済・市場予測: LAPTOP FDV above $10M one day after launch?",
-   "category": "economy",
-   "endDate": "2026-12-31T23:59:00+00:00",
-   "subject": "$10M",
-   "marketId": "4339032",
-   "closedAt": "2026-09-10T22:01:09.000Z",
-   "world": {
-    "prob": 100,
-    "at": "2026-09-09T18:00:18.000Z",
-    "points": 26,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": true,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": true
-  },
-  {
    "id": "965173",
    "slug": "gpt-astra-6pt1-released-byptptpt",
    "titleJa": "経済・市場予測: Next Astra Model (6.1+) released by October 31, 2026?",
@@ -853,7 +700,7 @@
    "world": {
     "prob": 1,
     "at": "2026-10-31T03:00:52.000Z",
-    "points": 52,
+    "points": 12,
     "usedFallback": false
    },
    "japan": null,
@@ -872,11 +719,11 @@
    "endDate": "2026-12-31T23:59:00+00:00",
    "subject": "90+",
    "marketId": "5144292",
-   "closedAt": "2026-12-31T23:59:00.000Z",
+   "closedAt": "2026-11-26T17:01:39.759Z",
    "world": {
-    "prob": 100,
-    "at": "2026-11-22T12:00:20.000Z",
-    "points": 225,
+    "prob": 99,
+    "at": "2026-11-25T12:00:19.000Z",
+    "points": 206,
     "usedFallback": false
    },
    "japan": null,
@@ -885,7 +732,7 @@
    "worldCorrect": true,
    "japanCorrect": null,
    "isSports": false,
-   "isDegenerate": true
+   "isDegenerate": false
   },
   {
    "id": "1360126",
@@ -893,7 +740,7 @@
    "titleJa": "経済・市場予測: Russia x Ukraine energy ceasefire agreement by November 15, 2026?",
    "category": "economy",
    "endDate": "2026-12-31T21:59:00+00:00",
-   "subject": "November 15",
+   "subject": "November 15, 2026",
    "marketId": "6947935",
    "closedAt": "2026-11-16T00:03:20.312Z",
    "world": {
@@ -911,29 +758,6 @@
    "isDegenerate": true
   },
   {
-   "id": "101936",
-   "slug": "fed-rate-hike-in-2026",
-   "titleJa": "米FRB（連邦準備制度）は2026年内に追加利上げを実施するか？",
-   "category": "economy",
-   "endDate": "2026-12-09T00:00:00+00:00",
-   "subject": "Yes",
-   "marketId": "908713",
-   "closedAt": "2026-09-16T20:02:27.000Z",
-   "world": {
-    "prob": 94,
-    "at": "2026-09-15T18:00:16.000Z",
-    "points": 113,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": true,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": false
-  },
-  {
    "id": "1094238",
    "slug": "songs-on-gta-vi-radio-at-launch",
    "titleJa": "経済・市場予測: Will \"XO Tour Llif3\" by Lil Uzi Vert be on the radio in GTA VI at launch?",
@@ -945,7 +769,7 @@
    "world": {
     "prob": 2,
     "at": "2026-11-19T21:00:35.000Z",
-    "points": 212,
+    "points": 168,
     "usedFallback": false
    },
    "japan": null,
@@ -989,9 +813,9 @@
    "marketId": "6171900",
    "closedAt": "2026-12-01T04:59:59.999Z",
    "world": {
-    "prob": 0,
-    "at": "2026-11-22T12:00:15.000Z",
-    "points": 221,
+    "prob": 1,
+    "at": "2026-11-28T21:00:32.000Z",
+    "points": 237,
     "usedFallback": false
    },
    "japan": null,
@@ -1000,7 +824,7 @@
    "worldCorrect": true,
    "japanCorrect": null,
    "isSports": false,
-   "isDegenerate": true
+   "isDegenerate": false
   },
   {
    "id": "1360158",
@@ -1026,29 +850,6 @@
    "isDegenerate": false
   },
   {
-   "id": "830254",
-   "slug": "strait-of-hormuz-traffic-returns-to-normal-by-november-30-20260810151158765",
-   "titleJa": "経済・市場予測: Strait of Hormuz traffic returns to normal by November 30?",
-   "category": "economy",
-   "endDate": "2026-12-01T04:59:00+00:00",
-   "subject": "Yes",
-   "marketId": "3501951",
-   "closedAt": "2026-12-01T04:59:00.000Z",
-   "world": {
-    "prob": 1,
-    "at": "2026-11-22T12:00:22.000Z",
-    "points": 219,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": false,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": false
-  },
-  {
    "id": "1120129",
    "slug": "pete-hegseth-out-as-secretary-of-defense-by-november-30-20261001003401433",
    "titleJa": "経済・市場予測: Pete Hegseth out as Secretary of Defense by November 30?",
@@ -1058,9 +859,9 @@
    "marketId": "5211896",
    "closedAt": "2026-12-01T04:59:00.000Z",
    "world": {
-    "prob": 2,
-    "at": "2026-11-22T12:00:15.000Z",
-    "points": 232,
+    "prob": 1,
+    "at": "2026-11-28T21:00:32.000Z",
+    "points": 237,
     "usedFallback": false
    },
    "japan": null,
@@ -1070,52 +871,6 @@
    "japanCorrect": null,
    "isSports": false,
    "isDegenerate": false
-  },
-  {
-   "id": "215871",
-   "slug": "mlb-2026-national-league-champion",
-   "titleJa": "MLB公式戦: Will Atlanta Braves win the 2026 National League Championship Series? 勝敗予測",
-   "category": "sports",
-   "endDate": "2026-12-01T04:59:00+00:00",
-   "subject": "Atlanta Braves",
-   "marketId": "1395720",
-   "closedAt": "2026-10-08T03:06:11.000Z",
-   "world": {
-    "prob": 7,
-    "at": "2026-10-07T03:00:28.000Z",
-    "points": 112,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": false,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": true,
-   "isDegenerate": false
-  },
-  {
-   "id": "215866",
-   "slug": "mlb-2026-american-league-champion",
-   "titleJa": "MLB公式戦: Will Baltimore Orioles win the 2026 American League Championship Series? 勝敗予測",
-   "category": "sports",
-   "endDate": "2026-12-01T04:59:00+00:00",
-   "subject": "Baltimore Orioles",
-   "marketId": "1395700",
-   "closedAt": "2026-09-24T22:53:18.000Z",
-   "world": {
-    "prob": 0,
-    "at": "2026-09-23T21:00:21.000Z",
-    "points": 112,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": false,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": true,
-   "isDegenerate": true
   },
   {
    "id": "1353338",
@@ -1135,6 +890,650 @@
    "japan": null,
    "japanVotes": 0,
    "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "1443278",
+   "slug": "bitcoin-above-on-november-29-2026",
+   "titleJa": "ビットコイン価格は11月29日時点で5万2000ドルを維持できるか？",
+   "category": "economy",
+   "endDate": "2026-11-29T17:00:00+00:00",
+   "subject": "52,000",
+   "marketId": "7260552",
+   "closedAt": "2026-11-29T17:12:20.976Z",
+   "world": {
+    "prob": 99,
+    "at": "2026-11-28T12:00:35.000Z",
+    "points": 55,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "1443277",
+   "slug": "ethereum-above-on-november-29-2026",
+   "titleJa": "イーサリアム価格は11月29日時点で1200ドルを上回っているか？",
+   "category": "economy",
+   "endDate": "2026-11-29T17:00:00+00:00",
+   "subject": "1,200",
+   "marketId": "7260531",
+   "closedAt": "2026-11-29T17:12:21.408Z",
+   "world": {
+    "prob": 100,
+    "at": "2026-11-28T12:00:27.000Z",
+    "points": 55,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1471364",
+   "slug": "what-price-will-bitcoin-hit-on-november-28-2026",
+   "titleJa": "ビットコインは11月28日に6万7000ドルまで急落するか？",
+   "category": "economy",
+   "endDate": "2026-11-29T05:00:00+00:00",
+   "subject": "↑ 67,000",
+   "marketId": "7411736",
+   "closedAt": "2026-11-29T05:11:19.523Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-11-28T18:00:31.000Z",
+    "points": 8,
+    "usedFallback": true
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1367484",
+   "slug": "2026-taipei-mayoral-election-margin-of-victory-20261103233704870",
+   "titleJa": "2026年台北市長選で蒋万安は12ポイント以上の大差をつけて圧勝するか？",
+   "category": "politics",
+   "endDate": "2026-11-29T04:59:00+00:00",
+   "subject": "Chiang Wan-an 12%+",
+   "marketId": "6976235",
+   "closedAt": "2026-11-29T04:59:00.000Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-11-28T21:00:34.000Z",
+    "points": 141,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1305076",
+   "slug": "mayor-combo-taipei-and-new-taipei",
+   "titleJa": "2026年台湾地方選で国民党は台北・新北の両市長ポストを独占できるか？",
+   "category": "politics",
+   "endDate": "2026-11-29T04:59:00+00:00",
+   "subject": "KMT sweep",
+   "marketId": "6617892",
+   "closedAt": "2026-11-28T18:32:59.073Z",
+   "world": {
+    "prob": 31,
+    "at": "2026-11-27T18:00:31.000Z",
+    "points": 198,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": false,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "1437759",
+   "slug": "bitcoin-above-on-november-28-2026",
+   "titleJa": "ビットコイン価格は11月28日時点で5万ドルを維持しているか？",
+   "category": "economy",
+   "endDate": "2026-11-28T17:00:00+00:00",
+   "subject": "50,000",
+   "marketId": "7233244",
+   "closedAt": "2026-11-28T17:47:35.116Z",
+   "world": {
+    "prob": 100,
+    "at": "2026-11-27T15:00:17.000Z",
+    "points": 55,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1448553",
+   "slug": "elon-musk-of-tweets-november-26-november-28-2026",
+   "titleJa": "イーロン・マスクのX投稿数は3日間で40件未満に留まるか？",
+   "category": "economy",
+   "endDate": "2026-11-28T17:00:00+00:00",
+   "subject": "<40",
+   "marketId": "7288719",
+   "closedAt": "2026-11-27T23:32:25.661Z",
+   "world": {
+    "prob": 9,
+    "at": "2026-11-26T18:00:14.000Z",
+    "points": 34,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "1437758",
+   "slug": "ethereum-above-on-november-28-2026",
+   "titleJa": "イーサリアム（ETH）価格は11月28日時点で1,200ドルを上回るか？",
+   "category": "economy",
+   "endDate": "2026-11-28T17:00:00+00:00",
+   "subject": "1,200",
+   "marketId": "7233222",
+   "closedAt": "2026-11-28T17:47:35.610Z",
+   "world": {
+    "prob": 100,
+    "at": "2026-11-27T15:00:17.000Z",
+    "points": 55,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1466745",
+   "slug": "what-price-will-bitcoin-hit-on-november-27-2026",
+   "titleJa": "ビットコインは11月27日に6万9000ドルまで下落するか？",
+   "category": "economy",
+   "endDate": "2026-11-28T05:00:00+00:00",
+   "subject": "↑ 69,000",
+   "marketId": "7386780",
+   "closedAt": "2026-11-28T05:11:45.687Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-11-27T15:00:15.000Z",
+    "points": 7,
+    "usedFallback": true
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1466746",
+   "slug": "what-price-will-ethereum-hit-on-november-27-2026",
+   "titleJa": "イーサリアムは11月27日に2050ドルまで急落するか？",
+   "category": "economy",
+   "endDate": "2026-11-28T05:00:00+00:00",
+   "subject": "↑ 2,050",
+   "marketId": "7386796",
+   "closedAt": "2026-11-28T05:11:46.133Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-11-27T15:00:18.000Z",
+    "points": 7,
+    "usedFallback": true
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1407037",
+   "slug": "elon-musk-of-tweets-november-20-november-27-2026",
+   "titleJa": "イーロン・マスク氏の1週間のX投稿数は20件未満に激減するか？",
+   "category": "economy",
+   "endDate": "2026-11-27T17:00:00+00:00",
+   "subject": "<20",
+   "marketId": "7109738",
+   "closedAt": "2026-11-21T10:22:37.480Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-11-20T06:00:13.000Z",
+    "points": 31,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1432561",
+   "slug": "bitcoin-price-on-november-27-2026",
+   "titleJa": "ビットコインは11月27日までに5万ドル未満へ暴落するか？",
+   "category": "economy",
+   "endDate": "2026-11-27T17:00:00+00:00",
+   "subject": "<50,000",
+   "marketId": "7203489",
+   "closedAt": "2026-11-27T17:12:37.000Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-11-26T15:00:12.000Z",
+    "points": 53,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1432562",
+   "slug": "ethereum-above-on-november-27-2026",
+   "titleJa": "11月27日にイーサリアム価格は1,100ドル以上を維持できるか？",
+   "category": "economy",
+   "endDate": "2026-11-27T17:00:00+00:00",
+   "subject": "1,100",
+   "marketId": "7203490",
+   "closedAt": "2026-11-27T17:12:41.949Z",
+   "world": {
+    "prob": 100,
+    "at": "2026-11-26T15:00:17.000Z",
+    "points": 53,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1432563",
+   "slug": "bitcoin-above-on-november-27-2026",
+   "titleJa": "ビットコイン価格は11月27日時点で5万ドル以上を維持できるか？",
+   "category": "economy",
+   "endDate": "2026-11-27T17:00:00+00:00",
+   "subject": "50,000",
+   "marketId": "7203516",
+   "closedAt": "2026-11-27T17:12:43.665Z",
+   "world": {
+    "prob": 100,
+    "at": "2026-11-26T15:00:13.000Z",
+    "points": 53,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1461958",
+   "slug": "what-price-will-bitcoin-hit-on-november-26-2026",
+   "titleJa": "ビットコインは11月26日に6万8000ドルまで急落するか？",
+   "category": "economy",
+   "endDate": "2026-11-27T05:00:00+00:00",
+   "subject": "↑ 68,000",
+   "marketId": "7363477",
+   "closedAt": "2026-11-27T05:11:49.292Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-11-26T18:00:12.000Z",
+    "points": 8,
+    "usedFallback": true
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1425704",
+   "slug": "bitcoin-above-on-november-26-2026",
+   "titleJa": "ビットコイン価格は11月26日時点で5万2000ドルを超えているか？",
+   "category": "economy",
+   "endDate": "2026-11-26T17:00:00+00:00",
+   "subject": "52,000",
+   "marketId": "7176633",
+   "closedAt": "2026-11-26T17:12:46.450Z",
+   "world": {
+    "prob": 98,
+    "at": "2026-11-25T12:00:16.000Z",
+    "points": 53,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "1456662",
+   "slug": "what-price-will-ethereum-hit-on-november-25-2026",
+   "titleJa": "イーサリアム（ETH）は11月25日に2,000ドル以上を維持できるか？",
+   "category": "economy",
+   "endDate": "2026-11-26T05:00:00+00:00",
+   "subject": "↑ 2,000",
+   "marketId": "7335791",
+   "closedAt": "2026-11-26T05:11:14.997Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-11-25T18:00:27.000Z",
+    "points": 8,
+    "usedFallback": true
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1456659",
+   "slug": "what-price-will-bitcoin-hit-on-november-25-2026",
+   "titleJa": "ビットコインは11月25日に67,000ドルに到達するか？",
+   "category": "economy",
+   "endDate": "2026-11-26T05:00:00+00:00",
+   "subject": "↑ 67,000",
+   "marketId": "7335760",
+   "closedAt": "2026-11-26T05:11:14.572Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-11-25T18:00:28.000Z",
+    "points": 8,
+    "usedFallback": true
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1417826",
+   "slug": "bitcoin-above-on-november-25-2026",
+   "titleJa": "11月25日にビットコインは5万2000ドル以上を維持できるか？",
+   "category": "economy",
+   "endDate": "2026-11-25T17:00:00+00:00",
+   "subject": "52,000",
+   "marketId": "7150178",
+   "closedAt": "2026-11-25T17:12:14.636Z",
+   "world": {
+    "prob": 99,
+    "at": "2026-11-24T15:00:18.000Z",
+    "points": 53,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "1437820",
+   "slug": "elon-musk-of-tweets-november-23-november-25-2026",
+   "titleJa": "イーロン・マスクは指定3日間のX投稿数を40件未満に抑えるか？",
+   "category": "economy",
+   "endDate": "2026-11-25T17:00:00+00:00",
+   "subject": "<40",
+   "marketId": "7233465",
+   "closedAt": "2026-11-25T07:07:25.595Z",
+   "world": {
+    "prob": 4,
+    "at": "2026-11-24T03:00:16.000Z",
+    "points": 29,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "1451172",
+   "slug": "what-price-will-bitcoin-hit-on-november-24-2026",
+   "titleJa": "ビットコインは11月24日に68,000ドル台へ下落するか？",
+   "category": "economy",
+   "endDate": "2026-11-25T05:00:00+00:00",
+   "subject": "↑ 68,000",
+   "marketId": "7301869",
+   "closedAt": "2026-11-25T05:12:07.358Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-11-24T18:00:25.000Z",
+    "points": 8,
+    "usedFallback": true
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1410639",
+   "slug": "bitcoin-above-on-november-24-2026",
+   "titleJa": "ビットコイン価格は11月24日時点で5万4000ドルを上回るか？",
+   "category": "economy",
+   "endDate": "2026-11-24T17:00:00+00:00",
+   "subject": "54,000",
+   "marketId": "7121563",
+   "closedAt": "2026-11-24T17:12:17.510Z",
+   "world": {
+    "prob": 99,
+    "at": "2026-11-23T12:00:18.000Z",
+    "points": 53,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "1384357",
+   "slug": "elon-musk-of-tweets-november-17-november-24-2026",
+   "titleJa": "イーロン・マスク氏の1週間のX投稿数は20件未満にとどまるか？",
+   "category": "economy",
+   "endDate": "2026-11-24T17:00:00+00:00",
+   "subject": "<20",
+   "marketId": "7030505",
+   "closedAt": "2026-11-18T05:32:34.072Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-11-17T00:00:28.000Z",
+    "points": 31,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1446098",
+   "slug": "what-price-will-ethereum-hit-on-november-23-2026",
+   "titleJa": "イーサリアム（ETH）価格は11月23日に2,050ドルを割り込む暴落を見せるか？",
+   "category": "economy",
+   "endDate": "2026-11-24T05:00:00+00:00",
+   "subject": "↑ 2,050",
+   "marketId": "7279430",
+   "closedAt": "2026-11-24T05:11:11.104Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-11-23T18:00:35.000Z",
+    "points": 8,
+    "usedFallback": true
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1446095",
+   "slug": "what-price-will-bitcoin-hit-on-november-23-2026",
+   "titleJa": "ビットコインは11月23日までに6万9000ドルへ急落するか？",
+   "category": "economy",
+   "endDate": "2026-11-24T05:00:00+00:00",
+   "subject": "↑ 69,000",
+   "marketId": "7279379",
+   "closedAt": "2026-11-24T05:11:07.892Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-11-23T18:00:39.000Z",
+    "points": 8,
+    "usedFallback": true
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1425784",
+   "slug": "elon-musk-of-tweets-november-21-november-23-2026",
+   "titleJa": "イーロン・マスク氏の週末（11月21〜23日）のX投稿数は40件未満にとどまるか？",
+   "category": "economy",
+   "endDate": "2026-11-23T17:00:00+00:00",
+   "subject": "<40",
+   "marketId": "7176827",
+   "closedAt": "2026-11-22T13:42:19.138Z",
+   "world": {
+    "prob": 7,
+    "at": "2026-11-21T09:00:20.000Z",
+    "points": 20,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "1403123",
+   "slug": "ethereum-above-on-november-23-2026",
+   "titleJa": "イーサリアムは11月23日時点で1,300ドル以上を維持できるか？",
+   "category": "economy",
+   "endDate": "2026-11-23T17:00:00+00:00",
+   "subject": "1,300",
+   "marketId": "7097109",
+   "closedAt": "2026-11-23T17:12:19.771Z",
+   "world": {
+    "prob": 100,
+    "at": "2026-11-22T15:00:15.000Z",
+    "points": 53,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1403128",
+   "slug": "bitcoin-above-on-november-23-2026",
+   "titleJa": "ビットコインは11月23日時点で54,000ドル以上を維持できるか？",
+   "category": "economy",
+   "endDate": "2026-11-23T17:00:00+00:00",
+   "subject": "54,000",
+   "marketId": "7097168",
+   "closedAt": "2026-11-23T17:12:19.762Z",
+   "world": {
+    "prob": 98,
+    "at": "2026-11-22T15:00:14.000Z",
+    "points": 53,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
    "worldCorrect": true,
    "japanCorrect": null,
    "isSports": false,
@@ -1428,7 +1827,7 @@
    "world": {
     "prob": 2,
     "at": "2026-11-18T03:00:18.000Z",
-    "points": 200,
+    "points": 156,
     "usedFallback": false
    },
    "japan": null,
@@ -2692,9 +3091,9 @@
    "closedAt": "2026-10-30T23:58:19.908Z",
    "world": {
     "prob": 0,
-    "at": "2026-10-29T21:00:45.000Z",
-    "points": 24,
-    "usedFallback": false
+    "at": "2026-10-30T09:00:44.000Z",
+    "points": 6,
+    "usedFallback": true
    },
    "japan": null,
    "japanVotes": 0,
@@ -2739,7 +3138,7 @@
    "world": {
     "prob": 0,
     "at": "2026-11-04T18:00:43.000Z",
-    "points": 96,
+    "points": 52,
     "usedFallback": false
    },
    "japan": null,
@@ -2762,7 +3161,7 @@
    "world": {
     "prob": 0,
     "at": "2026-11-04T12:00:40.000Z",
-    "points": 93,
+    "points": 48,
     "usedFallback": false
    },
    "japan": null,
@@ -2785,7 +3184,7 @@
    "world": {
     "prob": 100,
     "at": "2026-11-04T12:00:35.000Z",
-    "points": 53,
+    "points": 51,
     "usedFallback": false
    },
    "japan": null,
@@ -2808,7 +3207,7 @@
    "world": {
     "prob": 100,
     "at": "2026-11-04T12:00:44.000Z",
-    "points": 48,
+    "points": 46,
     "usedFallback": false
    },
    "japan": null,
@@ -2877,7 +3276,7 @@
    "world": {
     "prob": 100,
     "at": "2026-11-03T15:00:42.000Z",
-    "points": 48,
+    "points": 39,
     "usedFallback": false
    },
    "japan": null,
@@ -2900,7 +3299,7 @@
    "world": {
     "prob": 100,
     "at": "2026-11-03T15:00:16.000Z",
-    "points": 51,
+    "points": 43,
     "usedFallback": false
    },
    "japan": null,
@@ -2969,7 +3368,7 @@
    "world": {
     "prob": 100,
     "at": "2026-11-05T03:00:38.000Z",
-    "points": 95,
+    "points": 51,
     "usedFallback": false
    },
    "japan": null,
@@ -2992,7 +3391,7 @@
    "world": {
     "prob": 52,
     "at": "2026-11-03T03:00:30.000Z",
-    "points": 84,
+    "points": 40,
     "usedFallback": false
    },
    "japan": null,
@@ -3015,7 +3414,7 @@
    "world": {
     "prob": 84,
     "at": "2026-11-03T03:00:32.000Z",
-    "points": 84,
+    "points": 40,
     "usedFallback": false
    },
    "japan": null,
@@ -3038,7 +3437,7 @@
    "world": {
     "prob": 74,
     "at": "2026-11-03T03:00:31.000Z",
-    "points": 84,
+    "points": 40,
     "usedFallback": false
    },
    "japan": null,
@@ -3061,7 +3460,7 @@
    "world": {
     "prob": 40,
     "at": "2026-11-03T03:00:32.000Z",
-    "points": 84,
+    "points": 40,
     "usedFallback": false
    },
    "japan": null,
@@ -3084,7 +3483,7 @@
    "world": {
     "prob": 77,
     "at": "2026-11-03T09:00:24.000Z",
-    "points": 85,
+    "points": 41,
     "usedFallback": false
    },
    "japan": null,
@@ -3107,7 +3506,7 @@
    "world": {
     "prob": 0,
     "at": "2026-11-03T09:00:25.000Z",
-    "points": 85,
+    "points": 41,
     "usedFallback": false
    },
    "japan": null,
@@ -3130,7 +3529,7 @@
    "world": {
     "prob": 95,
     "at": "2026-11-03T09:00:18.000Z",
-    "points": 85,
+    "points": 42,
     "usedFallback": false
    },
    "japan": null,
@@ -3153,7 +3552,7 @@
    "world": {
     "prob": 76,
     "at": "2026-11-03T15:00:29.000Z",
-    "points": 87,
+    "points": 43,
     "usedFallback": false
    },
    "japan": null,
@@ -3176,7 +3575,7 @@
    "world": {
     "prob": 73,
     "at": "2026-11-03T03:00:21.000Z",
-    "points": 83,
+    "points": 40,
     "usedFallback": false
    },
    "japan": null,
@@ -3199,7 +3598,7 @@
    "world": {
     "prob": 62,
     "at": "2026-11-03T03:00:43.000Z",
-    "points": 76,
+    "points": 36,
     "usedFallback": false
    },
    "japan": null,
@@ -3222,7 +3621,7 @@
    "world": {
     "prob": 81,
     "at": "2026-11-03T09:00:20.000Z",
-    "points": 85,
+    "points": 41,
     "usedFallback": false
    },
    "japan": null,
@@ -3245,7 +3644,7 @@
    "world": {
     "prob": 32,
     "at": "2026-11-03T03:00:35.000Z",
-    "points": 84,
+    "points": 39,
     "usedFallback": false
    },
    "japan": null,
@@ -3268,7 +3667,7 @@
    "world": {
     "prob": 1,
     "at": "2026-11-09T06:00:18.000Z",
-    "points": 129,
+    "points": 86,
     "usedFallback": false
    },
    "japan": null,
@@ -3278,29 +3677,6 @@
    "japanCorrect": null,
    "isSports": false,
    "isDegenerate": false
-  },
-  {
-   "id": "1171733",
-   "slug": "who-wins-the-senate-pending-hormuz-agreement",
-   "titleJa": "経済・市場予測: Who wins the Senate pending Hormuz Agreement by Oct 23?: Hormuz Agreement; R Senate?",
-   "category": "economy",
-   "endDate": "2026-11-04T04:59:00+00:00",
-   "subject": "Hormuz Agreement; R Senate",
-   "marketId": "5568257",
-   "closedAt": "2026-10-24T06:06:33.966Z",
-   "world": {
-    "prob": 0,
-    "at": "2026-10-24T00:00:44.000Z",
-    "points": 6,
-    "usedFallback": true
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": false,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": true
   },
   {
    "id": "57160",
@@ -3314,7 +3690,7 @@
    "world": {
     "prob": 36,
     "at": "2026-11-03T03:00:35.000Z",
-    "points": 83,
+    "points": 38,
     "usedFallback": false
    },
    "japan": null,
@@ -3337,7 +3713,7 @@
    "world": {
     "prob": 0,
     "at": "2026-11-03T09:00:28.000Z",
-    "points": 84,
+    "points": 40,
     "usedFallback": false
    },
    "japan": null,
@@ -3360,30 +3736,7 @@
    "world": {
     "prob": 0,
     "at": "2026-11-04T12:00:25.000Z",
-    "points": 94,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": false,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": true
-  },
-  {
-   "id": "1244069",
-   "slug": "elon-musk-of-tweets-october-27-november-3-2026",
-   "titleJa": "経済・市場予測: Elon Musk # tweets October 27 - November 3, 2026?: <20?",
-   "category": "economy",
-   "endDate": "2026-11-03T17:00:00+00:00",
-   "subject": "<20",
-   "marketId": "6104719",
-   "closedAt": "2026-10-28T08:02:35.898Z",
-   "world": {
-    "prob": 0,
-    "at": "2026-10-27T06:00:26.000Z",
-    "points": 28,
+    "points": 51,
     "usedFallback": false
    },
    "japan": null,
@@ -3406,7 +3759,7 @@
    "world": {
     "prob": 100,
     "at": "2026-11-02T15:00:41.000Z",
-    "points": 46,
+    "points": 31,
     "usedFallback": false
    },
    "japan": null,
@@ -3429,7 +3782,7 @@
    "world": {
     "prob": 100,
     "at": "2026-11-02T15:00:22.000Z",
-    "points": 50,
+    "points": 35,
     "usedFallback": false
    },
    "japan": null,
@@ -3452,7 +3805,7 @@
    "world": {
     "prob": 56,
     "at": "2026-11-03T09:00:24.000Z",
-    "points": 86,
+    "points": 42,
     "usedFallback": false
    },
    "japan": null,
@@ -3510,29 +3863,6 @@
    "isDegenerate": true
   },
   {
-   "id": "1201516",
-   "slug": "total-commitments-for-the-1win-1w-public-sale",
-   "titleJa": "経済・市場予測: Will commitments to the 1W public sale exceed $10M?",
-   "category": "economy",
-   "endDate": "2026-11-03T04:59:00+00:00",
-   "subject": "$10M",
-   "marketId": "5786291",
-   "closedAt": "2026-10-29T20:42:12.154Z",
-   "world": {
-    "prob": 97,
-    "at": "2026-10-28T15:00:46.000Z",
-    "points": 43,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": true,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": false
-  },
-  {
    "id": "57650",
    "slug": "maine-senate-election-winner",
    "titleJa": "経済・市場予測: Maine Senate Election Winner: Troy Jackson (D)?",
@@ -3544,7 +3874,7 @@
    "world": {
     "prob": 74,
     "at": "2026-11-03T09:00:23.000Z",
-    "points": 85,
+    "points": 41,
     "usedFallback": false
    },
    "japan": null,
@@ -3567,7 +3897,7 @@
    "world": {
     "prob": 100,
     "at": "2026-11-01T12:00:46.000Z",
-    "points": 46,
+    "points": 25,
     "usedFallback": false
    },
    "japan": null,
@@ -3590,7 +3920,7 @@
    "world": {
     "prob": 100,
     "at": "2026-11-01T12:00:27.000Z",
-    "points": 50,
+    "points": 27,
     "usedFallback": false
    },
    "japan": null,
@@ -3613,7 +3943,7 @@
    "world": {
     "prob": 3,
     "at": "2026-10-30T09:00:41.000Z",
-    "points": 13,
+    "points": 11,
     "usedFallback": false
    },
    "japan": null,
@@ -3636,7 +3966,7 @@
    "world": {
     "prob": 0,
     "at": "2026-11-01T00:00:50.000Z",
-    "points": 50,
+    "points": 23,
     "usedFallback": false
    },
    "japan": null,
@@ -3659,7 +3989,7 @@
    "world": {
     "prob": 0,
     "at": "2026-11-01T00:00:59.000Z",
-    "points": 46,
+    "points": 21,
     "usedFallback": false
    },
    "japan": null,
@@ -3682,7 +4012,7 @@
    "world": {
     "prob": 99,
     "at": "2026-10-31T12:00:56.000Z",
-    "points": 45,
+    "points": 17,
     "usedFallback": false
    },
    "japan": null,
@@ -3705,7 +4035,7 @@
    "world": {
     "prob": 100,
     "at": "2026-10-31T12:00:39.000Z",
-    "points": 49,
+    "points": 19,
     "usedFallback": false
    },
    "japan": null,
@@ -3728,7 +4058,7 @@
    "world": {
     "prob": 0,
     "at": "2026-10-31T00:00:59.000Z",
-    "points": 59,
+    "points": 15,
     "usedFallback": false
    },
    "japan": null,
@@ -3751,7 +4081,7 @@
    "world": {
     "prob": 0,
     "at": "2026-10-31T00:00:58.000Z",
-    "points": 59,
+    "points": 15,
     "usedFallback": false
    },
    "japan": null,
@@ -3774,7 +4104,7 @@
    "world": {
     "prob": 0,
     "at": "2026-11-07T00:00:47.000Z",
-    "points": 102,
+    "points": 60,
     "usedFallback": false
    },
    "japan": null,
@@ -3784,6 +4114,650 @@
    "japanCorrect": null,
    "isSports": false,
    "isDegenerate": true
+  },
+  {
+   "id": "1259827",
+   "slug": "elon-musk-of-tweets-october-29-october-31-2026",
+   "titleJa": "経済・市場予測: Will Elon Musk post <40 tweets from October 29 to October 31, 2026?",
+   "category": "economy",
+   "endDate": "2026-10-31T16:00:00+00:00",
+   "subject": "<40",
+   "marketId": "6256021",
+   "closedAt": "2026-10-30T07:33:37.970Z",
+   "world": {
+    "prob": 1,
+    "at": "2026-10-30T03:00:25.000Z",
+    "points": 3,
+    "usedFallback": true
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "1246700",
+   "slug": "ethereum-above-on-october-31-2026",
+   "titleJa": "経済・市場予測: Will the price of Ethereum be above $1,800 on October 31?",
+   "category": "economy",
+   "endDate": "2026-10-31T16:00:00+00:00",
+   "subject": "1,800",
+   "marketId": "6137698",
+   "closedAt": "2026-10-31T16:13:43.981Z",
+   "world": {
+    "prob": 99,
+    "at": "2026-10-30T09:00:43.000Z",
+    "points": 10,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "1246704",
+   "slug": "bitcoin-above-on-october-31-2026",
+   "titleJa": "経済・市場予測: Will the price of Bitcoin be above $70,000 on October 31?",
+   "category": "economy",
+   "endDate": "2026-10-31T16:00:00+00:00",
+   "subject": "70,000",
+   "marketId": "6137747",
+   "closedAt": "2026-10-31T16:17:37.784Z",
+   "world": {
+    "prob": 99,
+    "at": "2026-10-30T09:00:43.000Z",
+    "points": 10,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "1241183",
+   "slug": "ethereum-above-on-october-30-2026",
+   "titleJa": "経済・市場予測: Will the price of Ethereum be above $1,900 on October 30?",
+   "category": "economy",
+   "endDate": "2026-10-30T16:00:00+00:00",
+   "subject": "1,900",
+   "marketId": "6084482",
+   "closedAt": "2026-10-30T16:12:40.095Z",
+   "world": {
+    "prob": 100,
+    "at": "2026-10-30T06:00:33.000Z",
+    "points": 5,
+    "usedFallback": true
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1241186",
+   "slug": "bitcoin-above-on-october-30-2026",
+   "titleJa": "経済・市場予測: Will the price of Bitcoin be above $72,000 on October 30?",
+   "category": "economy",
+   "endDate": "2026-10-30T16:00:00+00:00",
+   "subject": "72,000",
+   "marketId": "6084516",
+   "closedAt": "2026-10-30T16:11:42.630Z",
+   "world": {
+    "prob": 100,
+    "at": "2026-10-30T06:00:23.000Z",
+    "points": 5,
+    "usedFallback": true
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1275584",
+   "slug": "what-price-will-bitcoin-hit-on-october-29-2026",
+   "titleJa": "経済・市場予測: What price will Bitcoin hit on October 29?: ↑ 87,000?",
+   "category": "economy",
+   "endDate": "2026-10-30T04:00:00+00:00",
+   "subject": "↑ 87,000",
+   "marketId": "6377718",
+   "closedAt": "2026-10-30T04:11:25.078Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-10-30T03:00:42.000Z",
+    "points": 2,
+    "usedFallback": true
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "428819",
+   "slug": "israel-election-likud-of-seats",
+   "titleJa": "経済・市場予測: Israel Election: Likud # of seats?: <20?",
+   "category": "economy",
+   "endDate": "2026-10-28T03:59:00+00:00",
+   "subject": "<20",
+   "marketId": "2110576",
+   "closedAt": "2026-10-31T23:18:55.858Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-10-30T12:00:50.000Z",
+    "points": 13,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1147434",
+   "slug": "israel-election-any-coalition-wins-a-majority",
+   "titleJa": "経済・市場予測: Israel Election: Any Coalition Wins a Majority?",
+   "category": "economy",
+   "endDate": "2026-10-28T03:59:00+00:00",
+   "subject": "Yes",
+   "marketId": "5401781",
+   "closedAt": "2026-10-31T19:26:29.003Z",
+   "world": {
+    "prob": 1,
+    "at": "2026-10-30T12:00:44.000Z",
+    "points": 13,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "966891",
+   "slug": "israel-election-raam-of-seats",
+   "titleJa": "経済・市場予測: Israel Election: Ra'am # of seats?: <4?",
+   "category": "economy",
+   "endDate": "2026-10-27T23:59:00+00:00",
+   "subject": "<4",
+   "marketId": "4232141",
+   "closedAt": "2026-11-01T00:34:24.065Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-10-30T21:00:22.000Z",
+    "points": 14,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "983634",
+   "slug": "will-laptop-flip-trump-by",
+   "titleJa": "経済・市場予測: Will LAPTOP flip TRUMP by December 31, 2026?",
+   "category": "economy",
+   "endDate": "2028-01-01T04:59:00+00:00",
+   "subject": "December 31, 2026",
+   "marketId": "4340012",
+   "closedAt": "2026-09-09T15:33:00.000Z",
+   "world": {
+    "prob": 16,
+    "at": "2026-09-08T15:00:19.000Z",
+    "points": 16,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": false,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "810896",
+   "slug": "russia-elections-united-russia-wins-every-region",
+   "titleJa": "経済・市場予測: Russia Elections: United Russia Wins Every Region?",
+   "category": "economy",
+   "endDate": "2027-10-01T03:59:00+00:00",
+   "subject": "Yes",
+   "marketId": "3399197",
+   "closedAt": "2026-09-25T14:24:45.000Z",
+   "world": {
+    "prob": 99,
+    "at": "2026-09-24T09:00:25.000Z",
+    "points": 112,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "255195",
+   "slug": "iran-leadership-change-by",
+   "titleJa": "経済・市場予測: Iran leadership change by September 30?",
+   "category": "economy",
+   "endDate": "2027-07-01T03:59:00+00:00",
+   "subject": "September 30",
+   "marketId": "2730675",
+   "closedAt": "2026-10-01T06:10:26.000Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-09-30T03:00:16.000Z",
+    "points": 112,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "89582",
+   "slug": "what-price-will-chainlink-hit-before-2027",
+   "titleJa": "経済・市場予測: What price will Chainlink hit in 2026?: ↑ 14?",
+   "category": "economy",
+   "endDate": "2027-01-01T05:00:00+00:00",
+   "subject": "↑ 14",
+   "marketId": "3868013",
+   "closedAt": "2026-09-25T11:10:45.000Z",
+   "world": {
+    "prob": 63,
+    "at": "2026-09-24T06:00:15.000Z",
+    "points": 112,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "983507",
+   "slug": "laptop-airdrop-by",
+   "titleJa": "経済・市場予測: LAPTOP airdrop by ___?: September 30, 2026?",
+   "category": "economy",
+   "endDate": "2027-01-01T04:59:00+00:00",
+   "subject": "September 30, 2026",
+   "marketId": "4339186",
+   "closedAt": "2026-09-09T15:15:00.000Z",
+   "world": {
+    "prob": 88,
+    "at": "2026-09-08T15:00:16.000Z",
+    "points": 16,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "179546",
+   "slug": "trump-x-greenland-deal-signed-by-december-31",
+   "titleJa": "経済・市場予測: Trump x Greenland deal signed by September 23?",
+   "category": "economy",
+   "endDate": "2027-01-01T04:59:00+00:00",
+   "subject": "September 23",
+   "marketId": "4712116",
+   "closedAt": "2026-09-22T17:49:13.000Z",
+   "world": {
+    "prob": 85,
+    "at": "2026-09-21T15:00:17.000Z",
+    "points": 30,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "1054881",
+   "slug": "trump-renames-ai-by-september-30",
+   "titleJa": "経済・市場予測: Trump renames AI by September 30?",
+   "category": "economy",
+   "endDate": "2027-01-01T04:59:00+00:00",
+   "subject": "September 30",
+   "marketId": "4769494",
+   "closedAt": "2026-09-29T23:22:35.000Z",
+   "world": {
+    "prob": 27,
+    "at": "2026-09-28T21:00:23.000Z",
+    "points": 73,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": false,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "626860",
+   "slug": "how-many-fed-rate-hikes-in-2026-20260623190717369",
+   "titleJa": "経済・市場予測: How many Fed rate hikes in 2026?: 0 (0 bps)?",
+   "category": "economy",
+   "endDate": "2027-01-01T04:59:00+00:00",
+   "subject": "0 (0 bps)",
+   "marketId": "2657588",
+   "closedAt": "2026-09-16T20:05:42.000Z",
+   "world": {
+    "prob": 6,
+    "at": "2026-09-15T18:00:14.000Z",
+    "points": 112,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "192787",
+   "slug": "what-will-gold-gc-hit-by-end-of-december",
+   "titleJa": "経済・市場予測: What will Gold (GC) hit__ by end of December?: ↑ $5,000?",
+   "category": "economy",
+   "endDate": "2027-01-01T04:59:00+00:00",
+   "subject": "↑ $5,000",
+   "marketId": "3224927",
+   "closedAt": "2026-12-31T00:00:00.000Z",
+   "world": {
+    "prob": 2,
+    "at": "2026-11-22T12:00:20.000Z",
+    "points": 230,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "1183118",
+   "slug": "katie-zacharia-out-as-press-secretary-by",
+   "titleJa": "経済・市場予測: Katie Zacharia out as Press Secretary by October 31?",
+   "category": "economy",
+   "endDate": "2027-01-01T04:59:00+00:00",
+   "subject": "October 31",
+   "marketId": "5650402",
+   "closedAt": "2026-10-16T22:57:02.000Z",
+   "world": {
+    "prob": 7,
+    "at": "2026-10-15T15:00:49.000Z",
+    "points": 24,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": false,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "103468",
+   "slug": "will-apple-release-a-foldable-iphone-before-2027",
+   "titleJa": "経済・市場予測: Will Apple release a foldable iPhone by September 15?",
+   "category": "economy",
+   "endDate": "2026-12-31T23:59:00+00:00",
+   "subject": "September 15",
+   "marketId": "4117966",
+   "closedAt": "2026-09-17T04:29:30.000Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-09-16T03:00:13.000Z",
+    "points": 112,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "983493",
+   "slug": "laptop-fdv-above-one-day-after-launch",
+   "titleJa": "経済・市場予測: LAPTOP FDV above $10M one day after launch?",
+   "category": "economy",
+   "endDate": "2026-12-31T23:59:00+00:00",
+   "subject": "$10M",
+   "marketId": "4339032",
+   "closedAt": "2026-09-10T22:01:09.000Z",
+   "world": {
+    "prob": 100,
+    "at": "2026-09-09T18:00:18.000Z",
+    "points": 26,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "101936",
+   "slug": "fed-rate-hike-in-2026",
+   "titleJa": "米FRB（連邦準備制度）は2026年内に追加利上げを実施するか？",
+   "category": "economy",
+   "endDate": "2026-12-09T00:00:00+00:00",
+   "subject": "Yes",
+   "marketId": "908713",
+   "closedAt": "2026-09-16T20:02:27.000Z",
+   "world": {
+    "prob": 94,
+    "at": "2026-09-15T18:00:16.000Z",
+    "points": 113,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "830254",
+   "slug": "strait-of-hormuz-traffic-returns-to-normal-by-november-30-20260810151158765",
+   "titleJa": "経済・市場予測: Strait of Hormuz traffic returns to normal by November 30?",
+   "category": "economy",
+   "endDate": "2026-12-01T04:59:00+00:00",
+   "subject": "Yes",
+   "marketId": "3501951",
+   "closedAt": "2026-12-01T04:59:00.000Z",
+   "world": {
+    "prob": 1,
+    "at": "2026-11-22T12:00:22.000Z",
+    "points": 219,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
+  },
+  {
+   "id": "215871",
+   "slug": "mlb-2026-national-league-champion",
+   "titleJa": "MLB公式戦: Will Atlanta Braves win the 2026 National League Championship Series? 勝敗予測",
+   "category": "sports",
+   "endDate": "2026-12-01T04:59:00+00:00",
+   "subject": "Atlanta Braves",
+   "marketId": "1395720",
+   "closedAt": "2026-10-08T03:06:11.000Z",
+   "world": {
+    "prob": 7,
+    "at": "2026-10-07T03:00:28.000Z",
+    "points": 112,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": true,
+   "isDegenerate": false
+  },
+  {
+   "id": "215866",
+   "slug": "mlb-2026-american-league-champion",
+   "titleJa": "MLB公式戦: Will Baltimore Orioles win the 2026 American League Championship Series? 勝敗予測",
+   "category": "sports",
+   "endDate": "2026-12-01T04:59:00+00:00",
+   "subject": "Baltimore Orioles",
+   "marketId": "1395700",
+   "closedAt": "2026-09-24T22:53:18.000Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-09-23T21:00:21.000Z",
+    "points": 112,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": true,
+   "isDegenerate": true
+  },
+  {
+   "id": "1171733",
+   "slug": "who-wins-the-senate-pending-hormuz-agreement",
+   "titleJa": "経済・市場予測: Who wins the Senate pending Hormuz Agreement by Oct 23?: Hormuz Agreement; R Senate?",
+   "category": "economy",
+   "endDate": "2026-11-04T04:59:00+00:00",
+   "subject": "Hormuz Agreement; R Senate",
+   "marketId": "5568257",
+   "closedAt": "2026-10-24T06:06:33.966Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-10-24T00:00:44.000Z",
+    "points": 6,
+    "usedFallback": true
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1244069",
+   "slug": "elon-musk-of-tweets-october-27-november-3-2026",
+   "titleJa": "経済・市場予測: Elon Musk # tweets October 27 - November 3, 2026?: <20?",
+   "category": "economy",
+   "endDate": "2026-11-03T17:00:00+00:00",
+   "subject": "<20",
+   "marketId": "6104719",
+   "closedAt": "2026-10-28T08:02:35.898Z",
+   "world": {
+    "prob": 0,
+    "at": "2026-10-27T06:00:26.000Z",
+    "points": 28,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": false,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": true
+  },
+  {
+   "id": "1201516",
+   "slug": "total-commitments-for-the-1win-1w-public-sale",
+   "titleJa": "経済・市場予測: Will commitments to the 1W public sale exceed $10M?",
+   "category": "economy",
+   "endDate": "2026-11-03T04:59:00+00:00",
+   "subject": "$10M",
+   "marketId": "5786291",
+   "closedAt": "2026-10-29T20:42:12.154Z",
+   "world": {
+    "prob": 97,
+    "at": "2026-10-28T15:00:46.000Z",
+    "points": 43,
+    "usedFallback": false
+   },
+   "japan": null,
+   "japanVotes": 0,
+   "happened": true,
+   "worldCorrect": true,
+   "japanCorrect": null,
+   "isSports": false,
+   "isDegenerate": false
   },
   {
    "id": "1038648",
@@ -3832,75 +4806,6 @@
    "isDegenerate": false
   },
   {
-   "id": "1259827",
-   "slug": "elon-musk-of-tweets-october-29-october-31-2026",
-   "titleJa": "経済・市場予測: Will Elon Musk post <40 tweets from October 29 to October 31, 2026?",
-   "category": "economy",
-   "endDate": "2026-10-31T16:00:00+00:00",
-   "subject": "<40",
-   "marketId": "6256021",
-   "closedAt": "2026-10-30T07:33:37.970Z",
-   "world": {
-    "prob": 2,
-    "at": "2026-10-29T03:00:26.000Z",
-    "points": 26,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": false,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": false
-  },
-  {
-   "id": "1246700",
-   "slug": "ethereum-above-on-october-31-2026",
-   "titleJa": "経済・市場予測: Will the price of Ethereum be above $1,800 on October 31?",
-   "category": "economy",
-   "endDate": "2026-10-31T16:00:00+00:00",
-   "subject": "1,800",
-   "marketId": "6137698",
-   "closedAt": "2026-10-31T16:13:43.981Z",
-   "world": {
-    "prob": 99,
-    "at": "2026-10-30T09:00:43.000Z",
-    "points": 44,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": true,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": false
-  },
-  {
-   "id": "1246704",
-   "slug": "bitcoin-above-on-october-31-2026",
-   "titleJa": "経済・市場予測: Will the price of Bitcoin be above $70,000 on October 31?",
-   "category": "economy",
-   "endDate": "2026-10-31T16:00:00+00:00",
-   "subject": "70,000",
-   "marketId": "6137747",
-   "closedAt": "2026-10-31T16:17:37.784Z",
-   "world": {
-    "prob": 99,
-    "at": "2026-10-30T09:00:43.000Z",
-    "points": 44,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": true,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": false
-  },
-  {
    "id": "48361",
    "slug": "ballon-dor-winner-2026",
    "titleJa": "欧州サッカー: キリアン・エムバペは2026年バロンドールを受賞するか？",
@@ -3924,52 +4829,6 @@
    "isDegenerate": false
   },
   {
-   "id": "1241183",
-   "slug": "ethereum-above-on-october-30-2026",
-   "titleJa": "経済・市場予測: Will the price of Ethereum be above $1,900 on October 30?",
-   "category": "economy",
-   "endDate": "2026-10-30T16:00:00+00:00",
-   "subject": "1,900",
-   "marketId": "6084482",
-   "closedAt": "2026-10-30T16:12:40.095Z",
-   "world": {
-    "prob": 100,
-    "at": "2026-10-29T12:00:39.000Z",
-    "points": 48,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": true,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": true
-  },
-  {
-   "id": "1241186",
-   "slug": "bitcoin-above-on-october-30-2026",
-   "titleJa": "経済・市場予測: Will the price of Bitcoin be above $72,000 on October 30?",
-   "category": "economy",
-   "endDate": "2026-10-30T16:00:00+00:00",
-   "subject": "72,000",
-   "marketId": "6084516",
-   "closedAt": "2026-10-30T16:11:42.630Z",
-   "world": {
-    "prob": 100,
-    "at": "2026-10-29T12:00:26.000Z",
-    "points": 47,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": true,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": true
-  },
-  {
    "id": "1221575",
    "slug": "elon-musk-of-tweets-october-23-october-30-2026",
    "titleJa": "経済・市場予測: Elon Musk # tweets October 23 - October 30, 2026?: <20?",
@@ -3982,29 +4841,6 @@
     "prob": 0,
     "at": "2026-10-23T18:00:57.000Z",
     "points": 1,
-    "usedFallback": true
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": false,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": true
-  },
-  {
-   "id": "1275584",
-   "slug": "what-price-will-bitcoin-hit-on-october-29-2026",
-   "titleJa": "経済・市場予測: What price will Bitcoin hit on October 29?: ↑ 87,000?",
-   "category": "economy",
-   "endDate": "2026-10-30T04:00:00+00:00",
-   "subject": "↑ 87,000",
-   "marketId": "6377718",
-   "closedAt": "2026-10-30T04:11:25.078Z",
-   "world": {
-    "prob": 0,
-    "at": "2026-10-29T18:00:43.000Z",
-    "points": 8,
     "usedFallback": true
    },
    "japan": null,
@@ -4213,75 +5049,6 @@
     "at": "2026-10-27T15:00:35.000Z",
     "points": 7,
     "usedFallback": true
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": false,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": true
-  },
-  {
-   "id": "428819",
-   "slug": "israel-election-likud-of-seats",
-   "titleJa": "経済・市場予測: Israel Election: Likud # of seats?: <20?",
-   "category": "economy",
-   "endDate": "2026-10-28T03:59:00+00:00",
-   "subject": "<20",
-   "marketId": "2110576",
-   "closedAt": "2026-10-31T23:18:55.858Z",
-   "world": {
-    "prob": 0,
-    "at": "2026-10-30T12:00:50.000Z",
-    "points": 57,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": false,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": true
-  },
-  {
-   "id": "1147434",
-   "slug": "israel-election-any-coalition-wins-a-majority",
-   "titleJa": "経済・市場予測: Israel Election: Any Coalition Wins a Majority?",
-   "category": "economy",
-   "endDate": "2026-10-28T03:59:00+00:00",
-   "subject": "Yes",
-   "marketId": "5401781",
-   "closedAt": "2026-10-31T19:26:29.003Z",
-   "world": {
-    "prob": 1,
-    "at": "2026-10-30T12:00:44.000Z",
-    "points": 57,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": false,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": false
-  },
-  {
-   "id": "966891",
-   "slug": "israel-election-raam-of-seats",
-   "titleJa": "経済・市場予測: Israel Election: Ra'am # of seats?: <4?",
-   "category": "economy",
-   "endDate": "2026-10-27T23:59:00+00:00",
-   "subject": "<4",
-   "marketId": "4232141",
-   "closedAt": "2026-11-01T00:34:24.065Z",
-   "world": {
-    "prob": 0,
-    "at": "2026-10-30T21:00:22.000Z",
-    "points": 57,
-    "usedFallback": false
    },
    "japan": null,
    "japanVotes": 0,
@@ -11372,27 +12139,6 @@
    "isDegenerate": false
   },
   {
-   "id": "1374448",
-   "slug": "jensen-huang-rejoins-nvidia-byptptpt",
-   "titleJa": "経済・市場予測: Will Jensen Huang rejoin NVIDIA by November 30, 2026?",
-   "category": "economy",
-   "endDate": "2028-01-01T04:59:00+00:00",
-   "subject": "November 30, 2026",
-   "world": {
-    "prob": 2,
-    "at": "2026-11-21T18:00:18.000Z",
-    "points": 76,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": false,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": false
-  },
-  {
    "id": "1292829",
    "slug": "what-price-will-bitcoin-hit-in-november-2026",
    "titleJa": "経済・市場予測: What price will Bitcoin hit in November?: ↑ 100,000?",
@@ -11433,48 +12179,6 @@
    "japanCorrect": null,
    "isSports": false,
    "isDegenerate": true
-  },
-  {
-   "id": "1384357",
-   "slug": "elon-musk-of-tweets-november-17-november-24-2026",
-   "titleJa": "経済・市場予測: Elon Musk # tweets November 17 - November 24, 2026?: <20?",
-   "category": "economy",
-   "endDate": "2026-11-24T17:00:00+00:00",
-   "subject": "<20",
-   "world": {
-    "prob": 0,
-    "at": "2026-11-17T00:00:28.000Z",
-    "points": 31,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": false,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": true
-  },
-  {
-   "id": "1425784",
-   "slug": "elon-musk-of-tweets-november-21-november-23-2026",
-   "titleJa": "経済・市場予測: Will Elon Musk post <40 tweets from November 21 to November 23, 2026?",
-   "category": "economy",
-   "endDate": "2026-11-23T17:00:00+00:00",
-   "subject": "<40",
-   "world": {
-    "prob": 7,
-    "at": "2026-11-21T09:00:20.000Z",
-    "points": 20,
-    "usedFallback": false
-   },
-   "japan": null,
-   "japanVotes": 0,
-   "happened": false,
-   "worldCorrect": true,
-   "japanCorrect": null,
-   "isSports": false,
-   "isDegenerate": false
   },
   {
    "id": "910478",

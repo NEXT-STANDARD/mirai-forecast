@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-22",
+ "updatedAt": "2026-11-29",
  "domesticQuota": 8,
  "domesticCategoryCap": 2,
  "categoryWeights": {
@@ -10,8 +10,8 @@
   "entertainment": 1
  },
  "exploration": {
-  "id": "830255",
-  "since": "2026-09-06",
+  "id": "1445756",
+  "since": "2026-11-29",
   "baselineVotes": 0
  },
  "explorationHistory": [
@@ -33,7 +33,7 @@
   }
  ],
  "lastTuning": {
-  "date": "2026-11-22",
+  "date": "2026-11-29",
   "skipped": "週の増分票 0票 < 最低 10票（ノイズに適合しない）",
   "changes": [],
   "totalGained": 0,

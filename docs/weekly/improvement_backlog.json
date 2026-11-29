@@ -37,8 +37,8 @@
    "message": "掲載数が 17件（期待 20件）。リバランスの失敗か DB 異常",
    "firstSeen": "2026-10-21",
    "lastSeen": "2026-11-22",
-   "status": "open",
-   "resolution": null
+   "status": "closed",
+   "resolution": "検知解消（2026-11-29）"
   },
   {
    "id": "SD-ORPHAN-SPIKE",
@@ -64,11 +64,21 @@
    "id": "SD-PROD-SITEMAP-DRIFT",
    "kind": "SD",
    "severity": "warn",
-   "message": "本番 sitemap の銘柄 16件 ≠ DB 掲載 17件。デプロイの停滞か（30分以内の変更なら一過性）",
+   "message": "本番 sitemap の銘柄 17件 ≠ DB 掲載 20件。デプロイの停滞か（30分以内の変更なら一過性）",
    "firstSeen": "2026-10-21",
-   "lastSeen": "2026-11-01",
-   "status": "closed",
-   "resolution": "検知解消（2026-11-08）"
+   "lastSeen": "2026-11-29",
+   "status": "open",
+   "resolution": "再発（2026-11-29）。過去: 検知解消（2026-11-08）"
+  },
+  {
+   "id": "SD-SYNC-STALE",
+   "kind": "SD",
+   "severity": "critical",
+   "message": "同期の最終更新から 2.8時間（しきい値 2h）。auto-bot cron の停止を疑う",
+   "firstSeen": "2026-11-29",
+   "lastSeen": "2026-11-29",
+   "status": "open",
+   "resolution": null
   }
  ]
 }
