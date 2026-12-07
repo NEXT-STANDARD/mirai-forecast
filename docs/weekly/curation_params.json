@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-29",
+ "updatedAt": "2026-12-07",
  "domesticQuota": 8,
  "domesticCategoryCap": 2,
  "categoryWeights": {
@@ -10,8 +10,8 @@
   "entertainment": 1
  },
  "exploration": {
-  "id": "1445756",
-  "since": "2026-11-29",
+  "id": "770451",
+  "since": "2026-12-07",
   "baselineVotes": 0
  },
  "explorationHistory": [
@@ -30,13 +30,28 @@
    "gained": 0,
    "medianOfRegulars": 0,
    "verdict": "even"
+  },
+  {
+   "id": "1445756",
+   "title": "2027年6月にNVIDIA「B200」GPUのレンタル価格は1時間14ドルを超",
+   "since": "2026-11-29",
+   "gained": 0,
+   "medianOfRegulars": 0,
+   "verdict": "even"
   }
  ],
  "lastTuning": {
-  "date": "2026-11-29",
+  "date": "2026-12-07",
   "skipped": "週の増分票 0票 < 最低 10票（ノイズに適合しない）",
   "changes": [],
   "totalGained": 0,
-  "exploration": null
+  "exploration": {
+   "id": "1445756",
+   "title": "2027年6月にNVIDIA「B200」GPUのレンタル価格は1時間14ドルを超",
+   "since": "2026-11-29",
+   "gained": 0,
+   "medianOfRegulars": 0,
+   "verdict": "even"
+  }
  }
 }
