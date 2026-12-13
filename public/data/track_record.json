@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-07T02:32:15.876Z",
+ "generatedAt": "2026-12-13T21:18:09.375Z",
  "method": {
   "forecastPoint": "決着の24時間前の市場価格",
   "minVotesForJapan": 3,
@@ -13,11 +13,11 @@
   "japanHits": 3,
   "japanAccuracy": 50,
   "skipped": {
-   "api": 109,
-   "unresolved": 7,
-   "noHistory": 388,
+   "api": 112,
+   "unresolved": 5,
+   "noHistory": 573,
    "noMarket": 0,
-   "noTarget": 3
+   "noTarget": 4
   }
  },
  "breakdown": {

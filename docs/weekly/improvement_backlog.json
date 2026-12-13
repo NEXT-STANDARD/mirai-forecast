@@ -66,7 +66,7 @@
    "severity": "warn",
    "message": "本番 sitemap の銘柄 18件 ≠ DB 掲載 20件。デプロイの停滞か（30分以内の変更なら一過性）",
    "firstSeen": "2026-10-21",
-   "lastSeen": "2026-12-07",
+   "lastSeen": "2026-12-13",
    "status": "open",
    "resolution": "再発（2026-11-29）。過去: 検知解消（2026-11-08）"
   },
@@ -84,9 +84,9 @@
    "id": "SD-COUNCIL-STALE",
    "kind": "SD",
    "severity": "warn",
-   "message": "評議会の最終起案から 4.2日（しきい値 3日）。daily-council cron の停止を疑う",
+   "message": "評議会の最終起案から 5.0日（しきい値 3日）。daily-council cron の停止を疑う",
    "firstSeen": "2026-12-07",
-   "lastSeen": "2026-12-07",
+   "lastSeen": "2026-12-13",
    "status": "open",
    "resolution": null
   }
