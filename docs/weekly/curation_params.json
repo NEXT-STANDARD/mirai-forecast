@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-13",
+ "updatedAt": "2026-12-20",
  "domesticQuota": 8,
  "domesticCategoryCap": 2,
  "categoryWeights": {
@@ -10,8 +10,8 @@
   "entertainment": 1
  },
  "exploration": {
-  "id": "73130",
-  "since": "2026-12-13",
+  "id": "1487278",
+  "since": "2026-12-20",
   "baselineVotes": 0
  },
  "explorationHistory": [
@@ -46,17 +46,25 @@
    "gained": 0,
    "medianOfRegulars": 0,
    "verdict": "even"
+  },
+  {
+   "id": "73130",
+   "title": "米国は2027年までにイラン本土へ直接侵攻するのか？",
+   "since": "2026-12-13",
+   "gained": 0,
+   "medianOfRegulars": 0,
+   "verdict": "even"
   }
  ],
  "lastTuning": {
-  "date": "2026-12-13",
+  "date": "2026-12-20",
   "skipped": "週の増分票 0票 < 最低 10票（ノイズに適合しない）",
   "changes": [],
   "totalGained": 0,
   "exploration": {
-   "id": "770451",
-   "title": "米FRBは2027年1月の会合で0.5%以上の利下げを決定するか？",
-   "since": "2026-12-07",
+   "id": "73130",
+   "title": "米国は2027年までにイラン本土へ直接侵攻するのか？",
+   "since": "2026-12-13",
    "gained": 0,
    "medianOfRegulars": 0,
    "verdict": "even"
