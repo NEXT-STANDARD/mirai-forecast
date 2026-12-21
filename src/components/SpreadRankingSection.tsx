@@ -13,6 +13,7 @@ import {
   Flame
 } from 'lucide-react';
 import heroesManifest from '../../public/images/heroes/_manifest.json';
+import { isSpreadEligible } from '../utils/spreadEligibility';
 
 interface SpreadRankingSectionProps {
   events: MarketItem[];
@@ -33,8 +34,8 @@ export const SpreadRankingSection: React.FC<SpreadRankingSectionProps> = ({
 }) => {
   // ⭐️ 世界オッズ vs 日本世論の乖離度（Gap）が大きい銘柄を実測データに基づいて抽出（最低3票以上の信頼性のあるサンプル限定）
   const topSpreadEvents = useMemo(() => {
-    // 実際に日本国内での投票が3票以上集まっている銘柄のみを厳格に対象化
-    const pool = events.filter(ev => ev.japanVotes.total >= 3);
+    // 日本側の投票が3票以上あり、世界側に実オッズがあり、決着・異常値でない銘柄のみ
+    const pool = events.filter(ev => ev.japanVotes.total >= 3 && isSpreadEligible(ev));
 
     const scored = pool.map(ev => {
       const worldYes = ev.worldProbYes;

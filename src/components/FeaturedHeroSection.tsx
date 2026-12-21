@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import heroesManifest from '../../public/images/heroes/_manifest.json';
 import { positiveLabel, negativeLabel } from '../utils/probabilityLabel';
+import { isSpreadEligible } from '../utils/spreadEligibility';
 
 interface FeaturedHeroSectionProps {
   events: MarketItem[];
@@ -32,7 +33,7 @@ export const FeaturedHeroSection: React.FC<FeaturedHeroSectionProps> = ({
 
     const matched = events.filter(ev => {
       const slug = ev.slug || ev.id;
-      return manifestKeys.includes(slug) || manifestKeys.includes(ev.id);
+      return (manifestKeys.includes(slug) || manifestKeys.includes(ev.id)) && isSpreadEligible(ev);
     });
 
     // スプレッド乖離（Gap）が大きい順（同率なら投票数順）にソート

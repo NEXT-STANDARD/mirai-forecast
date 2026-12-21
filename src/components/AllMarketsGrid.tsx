@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import type { MarketItem, CategoryType } from '../types';
+import { isClosedForVoting } from '../utils/spreadEligibility';
 import { 
   Sparkles, 
   TrendingUp, 
@@ -27,14 +28,21 @@ interface AllMarketsGridProps {
 type SortOption = 'volume' | 'gap' | 'trending';
 
 // 話題のホットキーワード（クイック検索タグ）
-const HOT_KEYWORDS = [
+// 候補を並べておき、いま掲載中で投票を受け付けている銘柄に1件でも当たるものだけを表示する。
+// 銘柄が入れ替わっても、該当が無いタグ（「GPT-5」「Switch 2」など）が残り続けないようにするため。
+const HOT_KEYWORD_CANDIDATES = [
   { label: '大谷翔平', keyword: '大谷' },
-  { label: '日銀利上げ', keyword: '日銀' },
-  { label: 'Switch 2', keyword: 'switch' },
-  { label: 'GPT-5', keyword: 'gpt' },
+  { label: '日銀', keyword: '日銀' },
+  { label: 'ドル円', keyword: 'ドル円' },
+  { label: 'FRB', keyword: 'frb' },
   { label: 'ビットコイン', keyword: 'ビットコイン' },
-  { label: 'Apple AI', keyword: 'apple' },
-  { label: '米大統領選', keyword: '大統領' },
+  { label: 'イーサリアム', keyword: 'イーサリアム' },
+  { label: 'ホルムズ海峡', keyword: 'ホルムズ' },
+  { label: 'トランプ', keyword: 'トランプ' },
+  { label: 'プーチン', keyword: 'プーチン' },
+  { label: 'ウクライナ', keyword: 'ウクライナ' },
+  { label: 'NVIDIA', keyword: 'nvidia' },
+  { label: 'AI', keyword: 'ai' },
 ];
 
 export const AllMarketsGrid: React.FC<AllMarketsGridProps> = ({
@@ -48,6 +56,16 @@ export const AllMarketsGrid: React.FC<AllMarketsGridProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('volume');
+
+  const hotKeywords = useMemo(() => {
+    const open = events.filter(ev => !isClosedForVoting(ev));
+    return HOT_KEYWORD_CANDIDATES.filter(hk =>
+      open.some(ev =>
+        ev.titleJa.toLowerCase().includes(hk.keyword) ||
+        ev.questionJa.toLowerCase().includes(hk.keyword)
+      )
+    );
+  }, [events]);
 
   // ⭐️ フィルタリング ＆ ソート
   const filteredEvents = useMemo(() => {
@@ -140,10 +158,11 @@ export const AllMarketsGrid: React.FC<AllMarketsGridProps> = ({
       </div>
 
       {/* 話題のホットキーワード（クイック絞り込み） */}
+      {hotKeywords.length > 0 && (
       <div className="hot-keywords-row">
         <span className="hot-keywords-label">注目の話題:</span>
         <div className="hot-keywords-list">
-          {HOT_KEYWORDS.map((hk) => {
+          {hotKeywords.map((hk) => {
             const isSelected = searchQuery === hk.keyword;
             return (
               <button
@@ -157,6 +176,7 @@ export const AllMarketsGrid: React.FC<AllMarketsGridProps> = ({
           })}
         </div>
       </div>
+      )}
 
       {/* 自動フィット・マーケットカードグリッド */}
       <div className="markets-cards-grid">
