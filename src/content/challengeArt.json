@@ -1,0 +1,162 @@
+{
+ "official-2027-nobel-japan": {
+  "label": "ノーベル賞のメダル",
+  "field": "#ffd21a",
+  "desk": [
+   63,
+   1,
+   9.5
+  ],
+  "phone": [
+   4,
+   43,
+   21
+  ],
+  "tilt": -6,
+  "svg": "<path d=\"M40 0h45l25 78-32 16z\" fill=\"#ff4a2e\"/><path d=\"M160 0h-45L90 78l32 16z\" fill=\"#2146ff\"/><circle cx=\"100\" cy=\"132\" r=\"66\" fill=\"#fff\"/><path d=\"M100 66a66 66 0 0 1 0 132 80 80 0 0 0 0-132z\" fill=\"#8fd8ff\"/><circle cx=\"100\" cy=\"132\" r=\"48\" fill=\"none\" stroke=\"#17130a\" stroke-width=\"5\"/><path d=\"M100 98l10 22 24 3-18 16 5 24-21-12-21 12 5-24-18-16 24-3z\" fill=\"#17130a\"/>"
+ },
+ "official-2027-ohtani-mvp": {
+  "label": "野球のボールとバット",
+  "field": "#8fd8ff",
+  "desk": [
+   74,
+   7,
+   11
+  ],
+  "phone": [
+   27,
+   42,
+   23
+  ],
+  "tilt": 4,
+  "svg": "<path d=\"M22 186L128 66c18-20 34-38 48-48 12-8 24 4 16 16-10 14-28 30-48 48L34 196z\" fill=\"#17130a\"/><path d=\"M34 196L144 82c20-18 38-34 48-48-4 22-24 42-42 58L40 200z\" fill=\"#5a4a22\"/><circle cx=\"28\" cy=\"190\" r=\"13\" fill=\"#ff4a2e\"/><circle cx=\"66\" cy=\"62\" r=\"52\" fill=\"#fff\"/><path d=\"M66 10a52 52 0 0 1 0 104 74 74 0 0 0 0-104z\" fill=\"#e6e2d6\"/><path d=\"M34 21c18 26 18 56 0 82M98 21c-18 26-18 56 0 82\" fill=\"none\" stroke=\"#ff4a2e\" stroke-width=\"5\" stroke-dasharray=\"7 5\"/>"
+ },
+ "official-2027-heat-record": {
+  "label": "真夏の太陽",
+  "field": "#8fd8ff",
+  "desk": [
+   86,
+   -1,
+   13.5
+  ],
+  "phone": [
+   66,
+   1,
+   32
+  ],
+  "tilt": 0,
+  "svg": "<g fill=\"#ff4a2e\"><path d=\"M88 4h24l-6 34H94z\" transform=\"rotate(0 100 100)\"/><path d=\"M88 4h24l-6 34H94z\" transform=\"rotate(30 100 100)\"/><path d=\"M88 4h24l-6 34H94z\" transform=\"rotate(60 100 100)\"/><path d=\"M88 4h24l-6 34H94z\" transform=\"rotate(90 100 100)\"/><path d=\"M88 4h24l-6 34H94z\" transform=\"rotate(120 100 100)\"/><path d=\"M88 4h24l-6 34H94z\" transform=\"rotate(150 100 100)\"/><path d=\"M88 4h24l-6 34H94z\" transform=\"rotate(180 100 100)\"/><path d=\"M88 4h24l-6 34H94z\" transform=\"rotate(210 100 100)\"/><path d=\"M88 4h24l-6 34H94z\" transform=\"rotate(240 100 100)\"/><path d=\"M88 4h24l-6 34H94z\" transform=\"rotate(270 100 100)\"/><path d=\"M88 4h24l-6 34H94z\" transform=\"rotate(300 100 100)\"/><path d=\"M88 4h24l-6 34H94z\" transform=\"rotate(330 100 100)\"/></g><circle cx=\"100\" cy=\"100\" r=\"58\" fill=\"#ff4a2e\"/><path d=\"M100 42a58 58 0 0 1 0 116 90 90 0 0 0 0-116z\" fill=\"#d92d14\"/><rect x=\"88\" y=\"62\" width=\"24\" height=\"60\" rx=\"12\" fill=\"#fff\"/><circle cx=\"100\" cy=\"130\" r=\"19\" fill=\"#fff\"/><path d=\"M96 74h8v46a12 12 0 1 1-8 0z\" fill=\"#17130a\"/>"
+ },
+ "official-2027-green-expo": {
+  "label": "花博の花",
+  "field": "#ffffff",
+  "desk": [
+   85.5,
+   34,
+   12.5
+  ],
+  "phone": [
+   74,
+   40,
+   24
+  ],
+  "tilt": 5,
+  "svg": "<path d=\"M96 104h9v96h-9z\" fill=\"#0b9a5b\"/><path d=\"M102 176c4-32 30-44 58-42-2 30-28 46-58 42z\" fill=\"#0b9a5b\"/><path d=\"M98 190c-4-26-26-38-50-36 2 26 24 40 50 36z\" fill=\"#077a46\"/><g fill=\"#ffa8cf\"><ellipse cx=\"100\" cy=\"34\" rx=\"23\" ry=\"33\" transform=\"rotate(0 100 78)\"/><ellipse cx=\"100\" cy=\"34\" rx=\"23\" ry=\"33\" transform=\"rotate(60 100 78)\"/><ellipse cx=\"100\" cy=\"34\" rx=\"23\" ry=\"33\" transform=\"rotate(120 100 78)\"/><ellipse cx=\"100\" cy=\"34\" rx=\"23\" ry=\"33\" transform=\"rotate(180 100 78)\"/><ellipse cx=\"100\" cy=\"34\" rx=\"23\" ry=\"33\" transform=\"rotate(240 100 78)\"/><ellipse cx=\"100\" cy=\"34\" rx=\"23\" ry=\"33\" transform=\"rotate(300 100 78)\"/></g><g fill=\"#f47fb5\"><path d=\"M100 78V8c12 6 20 40 0 70z\" transform=\"rotate(0 100 78)\"/><path d=\"M100 78V8c12 6 20 40 0 70z\" transform=\"rotate(60 100 78)\"/><path d=\"M100 78V8c12 6 20 40 0 70z\" transform=\"rotate(120 100 78)\"/><path d=\"M100 78V8c12 6 20 40 0 70z\" transform=\"rotate(180 100 78)\"/><path d=\"M100 78V8c12 6 20 40 0 70z\" transform=\"rotate(240 100 78)\"/><path d=\"M100 78V8c12 6 20 40 0 70z\" transform=\"rotate(300 100 78)\"/></g><circle cx=\"100\" cy=\"78\" r=\"21\" fill=\"#ffd21a\"/><circle cx=\"100\" cy=\"78\" r=\"21\" fill=\"none\" stroke=\"#17130a\" stroke-width=\"5\"/>"
+ },
+ "official-2027-kimetsu-chapter2": {
+  "label": "映画のカチンコ",
+  "field": "#ffa8cf",
+  "desk": [
+   38.5,
+   66,
+   11
+  ],
+  "phone": [
+   3,
+   59,
+   22
+  ],
+  "tilt": -4,
+  "svg": "<g transform=\"rotate(-14 14 70)\"><path d=\"M14 36h172v34H14z\" fill=\"#17130a\"/><path d=\"M34 36h26L44 70H18zM84 36h26L94 70H68zM134 36h26l-16 34h-26z\" fill=\"#fff\"/></g><rect x=\"14\" y=\"72\" width=\"172\" height=\"112\" rx=\"6\" fill=\"#17130a\"/><path d=\"M14 72h172v30H14z\" fill=\"#2146ff\"/><path d=\"M82 118l44 26-44 26z\" fill=\"#fff\"/>"
+ },
+ "official-2027-yen-150": {
+  "label": "円の硬貨",
+  "field": "#8fd8ff",
+  "desk": [
+   50.5,
+   75,
+   8
+  ],
+  "phone": [
+   28,
+   62,
+   19
+  ],
+  "tilt": -8,
+  "svg": "<ellipse cx=\"108\" cy=\"108\" rx=\"84\" ry=\"84\" fill=\"#17130a\"/><circle cx=\"96\" cy=\"96\" r=\"84\" fill=\"#fff\"/><circle cx=\"96\" cy=\"96\" r=\"68\" fill=\"none\" stroke=\"#17130a\" stroke-width=\"5\"/><path d=\"M62 50l34 46 34-46M96 96v52M66 104h60M66 124h60\" fill=\"none\" stroke=\"#ff4a2e\" stroke-width=\"14\"/>"
+ },
+ "official-2027-nikkei-75000": {
+  "label": "上がる株価の棒",
+  "field": "#ffa8cf",
+  "desk": [
+   60,
+   66,
+   11.5
+  ],
+  "phone": [
+   50,
+   60,
+   24
+  ],
+  "tilt": 0,
+  "svg": "<path d=\"M10 140h38v56H10zM58 108h38v88H58zM106 122h38v74h-38zM154 66h38v130h-38z\" fill=\"#2146ff\"/><path d=\"M36 140h12v56H36zM84 108h12v88H84zM132 122h12v74h-12zM180 66h12v130h-12z\" fill=\"#1430bd\"/><path d=\"M12 104l56-44 40 26 56-56\" fill=\"none\" stroke=\"#17130a\" stroke-width=\"13\"/><path d=\"M134 14h48v48z\" fill=\"#17130a\"/>"
+ },
+ "official-2027-pm-takaichi": {
+  "label": "国会議事堂",
+  "field": "#ffa8cf",
+  "desk": [
+   72.5,
+   62,
+   15.5
+  ],
+  "phone": [
+   5,
+   70.5,
+   38
+  ],
+  "tilt": 0,
+  "svg": "<path d=\"M6 116h188v66H6z\" fill=\"#fff\"/><path d=\"M68 88h64v94H68z\" fill=\"#fff\"/><path d=\"M132 88v94h-14V88zM194 116v66h-12v-66z\" fill=\"#cfd5e6\"/><path d=\"M72 86V74h56v12zM79 71V60h42v11zM86 57V46h28v11zM92 43l8-17 8 17z\" fill=\"#17130a\"/><path d=\"M62 86h76v9H62zM2 110h64v9H2zM134 110h64v9h-64zM0 182h200v14H0z\" fill=\"#17130a\"/><path d=\"M18 130h10v40H18zM38 130h10v40H38zM152 130h10v40h-10zM170 130h8v40h-8zM78 106h10v44H78zM95 106h10v44H95zM112 106h8v44h-8z\" fill=\"#2146ff\"/><path d=\"M86 156h28v26H86z\" fill=\"#17130a\"/>"
+ },
+ "official-2027-boj-2percent": {
+  "label": "金利のパーセント",
+  "field": "#ffd21a",
+  "desk": [
+   66.5,
+   24,
+   7.5
+  ],
+  "phone": [
+   51,
+   45,
+   20
+  ],
+  "tilt": 7,
+  "svg": "<rect x=\"18\" y=\"18\" width=\"172\" height=\"172\" rx=\"18\" fill=\"#17130a\"/><rect x=\"8\" y=\"8\" width=\"172\" height=\"172\" rx=\"18\" fill=\"#0b9a5b\"/><circle cx=\"62\" cy=\"62\" r=\"24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"15\"/><circle cx=\"126\" cy=\"126\" r=\"24\" fill=\"none\" stroke=\"#fff\" stroke-width=\"15\"/><path d=\"M134 40L54 148\" stroke=\"#fff\" stroke-width=\"15\"/>"
+ },
+ "official-2027-nadeshiko-best8": {
+  "label": "サッカーボール",
+  "field": "#ffd21a",
+  "desk": [
+   89,
+   69,
+   10.5
+  ],
+  "phone": [
+   62,
+   72,
+   29
+  ],
+  "tilt": 10,
+  "svg": "<circle cx=\"100\" cy=\"100\" r=\"90\" fill=\"#fff\"/><path d=\"M100 10a90 90 0 0 1 0 180 120 120 0 0 0 0-180z\" fill=\"#dfe3ee\"/><path d=\"M100 62l36 26-14 42H78L64 88z\" fill=\"#17130a\"/><path d=\"M100 62V30M136 88l32-12M122 130l20 30M78 130l-20 30M64 88L32 76\" stroke=\"#17130a\" stroke-width=\"7\"/><path d=\"M78 13l22 17 22-17a90 90 0 0 0-44 0zM168 76l19 3a90 90 0 0 0-22-40zM32 76l-19 3a90 90 0 0 1 22-40zM142 160l-4 21a90 90 0 0 0 38-32zM58 160l4 21a90 90 0 0 1-38-32z\" fill=\"#17130a\"/>"
+ }
+}

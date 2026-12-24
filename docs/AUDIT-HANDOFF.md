@@ -12,6 +12,16 @@ B トラックレコード・C 埋め込み配布・D MCP（P0-6根因解消）�
 
 ---
 
+## 0-B. デザイン刷新（2026-12-25〜）
+
+黄色の地に大見出しと自作の絵、という見た目へ段階的に移している。第1段階はトップ、`/challenge-2027`、共通のヘッダーとフッター、予想カード、共有画像。
+
+- 新しいスタイルは `src/styles/site.css` に書く。`.site-new` が移行済みのページ、`.site-old` が移行前（`src/index.css` のまま）。どちらになるかは `App.tsx` の `isNewLook` が決める。JSが動く前の地の色は `prerender_markets.mjs` の `staticBody` で同じページを指定している。
+- 10問の絵の唯一の正は `src/content/challengeArt.json`。画面と予想カードが同じものを使う。
+- 共有画像とアイコンは `node scripts/generate_main_ogp.mjs` で作る。元は `scripts/ogp/*.svg`（文字は輪郭の図形）。
+- トップから外した部品（`TradingTerminal`、`LiveTape`、`WatchlistTable`、`FeaturedHeroSection`、`SpreadRankingSection`、`MobileStickyVoteBar`、`EventModal`）のファイルと旧ヘッダーのCSSは、残りのページを移す第3段階でまとめて消す。
+- 自己検証の6（分類の切り替え）、9（ぼかしの出力）、18（ヘッダー）、34（h1）は、見る場所を新しい部品に移した。見る内容は残している。
+
 ## 0-A. 2027年予想チャレンジ（2026-12-24）
 
 投票が10月21日から12月20日まで68票のまま動かなかったため、10問まとめて答えると予想カードができるページ `/challenge-2027` を足した。

@@ -1,19 +1,7 @@
-import React, { useState, useMemo } from 'react';
-import type { MarketItem, CategoryType } from '../types';
-import { isClosedForVoting } from '../utils/spreadEligibility';
-import { 
-  Sparkles, 
-  TrendingUp, 
-  TrendingDown, 
-  ExternalLink, 
-  Search, 
-  SlidersHorizontal, 
-  Zap, 
-  Globe2, 
-  Calendar,
-  CheckCircle2,
-  Lock
-} from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { UNIFIED_CATEGORIES, type CategoryType, type MarketItem } from '../types';
+import { framingOf } from '../utils/probabilityLabel';
+import { navClick } from '../utils/navClick';
 
 interface AllMarketsGridProps {
   events: MarketItem[];
@@ -21,361 +9,139 @@ interface AllMarketsGridProps {
   selectedCategory: CategoryType;
   onSelectCategory: (category: CategoryType) => void;
   onVote: (eventId: string, choice: 'YES' | 'NO') => void;
-  onSelectEvent: (event: MarketItem) => void;
-  onOpenDetail?: (event: MarketItem) => void;
+  onOpenDetail: (event: MarketItem) => void;
 }
 
-type SortOption = 'volume' | 'gap' | 'trending';
+type SortOption = 'split' | 'gap' | 'volume' | 'moving';
 
-// 話題のホットキーワード（クイック検索タグ）
-// 候補を並べておき、いま掲載中で投票を受け付けている銘柄に1件でも当たるものだけを表示する。
-// 銘柄が入れ替わっても、該当が無いタグ（「GPT-5」「Switch 2」など）が残り続けないようにするため。
-const HOT_KEYWORD_CANDIDATES = [
-  { label: '大谷翔平', keyword: '大谷' },
-  { label: '日銀', keyword: '日銀' },
-  { label: 'ドル円', keyword: 'ドル円' },
-  { label: 'FRB', keyword: 'frb' },
-  { label: 'ビットコイン', keyword: 'ビットコイン' },
-  { label: 'イーサリアム', keyword: 'イーサリアム' },
-  { label: 'ホルムズ海峡', keyword: 'ホルムズ' },
-  { label: 'トランプ', keyword: 'トランプ' },
-  { label: 'プーチン', keyword: 'プーチン' },
-  { label: 'ウクライナ', keyword: 'ウクライナ' },
-  { label: 'NVIDIA', keyword: 'nvidia' },
-  { label: 'AI', keyword: 'ai' },
-];
+// 最初に出す件数。横に2枚ぶん使う先頭の1枚と合わせて、3列がちょうど3段で埋まる
+const INITIAL_COUNT = 8;
+
+/** 分類名の先頭に付いている絵文字を外す（データ側の表記は他の画面でも使っている） */
+const plainLabel = (label: string): string => label.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').trim();
+
+const formatDate = (raw: string): string => {
+  const [y, m, d] = raw.split('T')[0].split('-').map(Number);
+  if (!y || !m || !d) return '随時';
+  return y === new Date().getFullYear() ? `${m}月${d}日` : `${y}年${m}月${d}日`;
+};
+
+/** 世界の予想が五分五分に近いほど小さい。世界の数字が無い問いは最後に回す */
+const certainty = (ev: MarketItem): number => (ev.hasWorldOdds === false ? 100 : Math.abs(ev.worldProbYes - 50));
+
+const worldJapanGap = (ev: MarketItem): number =>
+  ev.japanVotes.total >= 3 && ev.hasWorldOdds !== false ? Math.abs(ev.worldProbYes - ev.japanVotes.percentYes) : -1;
+
+const SORTS: Record<SortOption, { label: string; compare: (a: MarketItem, b: MarketItem) => number }> = {
+  split: { label: '世界の予想が割れている順', compare: (a, b) => certainty(a) - certainty(b) },
+  gap: { label: '世界と日本の差が大きい順', compare: (a, b) => worldJapanGap(b) - worldJapanGap(a) },
+  volume: { label: '取引が多い順', compare: (a, b) => (b.volume24hUsd || 0) - (a.volume24hUsd || 0) },
+  moving: { label: '24時間で動いた順', compare: (a, b) => Math.abs(b.probChange24h || 0) - Math.abs(a.probChange24h || 0) },
+};
 
 export const AllMarketsGrid: React.FC<AllMarketsGridProps> = ({
-  events,
-  userVotes,
-  selectedCategory,
-  onSelectCategory,
-  onVote,
-  onSelectEvent,
-  onOpenDetail,
+  events, userVotes, selectedCategory, onSelectCategory, onVote, onOpenDetail,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortBy, setSortBy] = useState<SortOption>('volume');
+  const [sortBy, setSortBy] = useState<SortOption>('split');
+  const [showAll, setShowAll] = useState(false);
 
-  const hotKeywords = useMemo(() => {
-    const open = events.filter(ev => !isClosedForVoting(ev));
-    return HOT_KEYWORD_CANDIDATES.filter(hk =>
-      open.some(ev =>
-        ev.titleJa.toLowerCase().includes(hk.keyword) ||
-        ev.questionJa.toLowerCase().includes(hk.keyword)
-      )
-    );
-  }, [events]);
-
-  // ⭐️ フィルタリング ＆ ソート
-  const filteredEvents = useMemo(() => {
-    let result = [...events];
-
-    // 1. ヘッダー同期カテゴリーによる絞り込み
-    if (selectedCategory !== 'all') {
-      if (selectedCategory === 'trending') {
-        result = result.filter(m => m.isTrending || m.volume24hUsd > 80000 || Math.abs(m.probChange24h) >= 6);
-      } else {
-        result = result.filter(m => m.category === selectedCategory);
-      }
-    }
-
-    // 2. 検索キーワードによる絞り込み
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase().trim();
-      result = result.filter(ev => 
-        ev.titleJa.toLowerCase().includes(query) ||
-        ev.questionJa.toLowerCase().includes(query) ||
-        ev.categoryLabel.toLowerCase().includes(query) ||
-        (ev.slug || '').toLowerCase().includes(query)
-      );
-    }
-
-    // 3. ソート処理
-    result.sort((a, b) => {
-      if (sortBy === 'volume') {
-        return (b.volume24hUsd || 0) - (a.volume24hUsd || 0);
-      }
-      if (sortBy === 'gap') {
-        const gapA = a.japanVotes.total > 0 ? Math.abs(a.worldProbYes - a.japanVotes.percentYes) : 0;
-        const gapB = b.japanVotes.total > 0 ? Math.abs(b.worldProbYes - b.japanVotes.percentYes) : 0;
-        return gapB - gapA;
-      }
-      if (sortBy === 'trending') {
-        return Math.abs(b.probChange24h || 0) - Math.abs(a.probChange24h || 0);
-      }
-      return 0;
-    });
-
-    return result;
+  const matched = useMemo(() => {
+    const query = searchQuery.toLowerCase().trim();
+    return events
+      .filter(m => {
+        if (selectedCategory === 'all') return true;
+        if (selectedCategory === 'trending') return m.isTrending || m.volume24hUsd > 80000 || Math.abs(m.probChange24h) >= 6;
+        return m.category === selectedCategory;
+      })
+      .filter(m => !query || [m.titleJa, m.questionJa, m.categoryLabel, m.slug || ''].some(t => t.toLowerCase().includes(query)))
+      .sort(SORTS[sortBy].compare);
   }, [events, selectedCategory, searchQuery, sortBy]);
 
+  const visible = showAll ? matched : matched.slice(0, INITIAL_COUNT);
+
   return (
-    <section className="all-markets-section">
-      {/* セクションヘッダー */}
-      <div className="markets-section-header">
-        <div className="section-title-group">
-          <div className="flex items-center gap-2">
-            <h2 className="section-main-title">すべての観測銘柄</h2>
-            <span className="markets-count-badge font-mono">{filteredEvents.length}件</span>
-          </div>
-          <p className="section-subtitle">
-            世界のスマートマネー確率（Polymarket）と日本の世論を比較し、未来を1秒で予報
-          </p>
-        </div>
-
-        {/* 検索バー ＆ ソートセレクター */}
-        <div className="section-controls-group">
-          <div className="market-search-box">
-            <Search size={14} className="search-icon" />
-            <input
-              type="text"
-              placeholder="観測銘柄・テーマを検索..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="market-search-input"
-            />
-            {searchQuery && (
-              <button onClick={() => setSearchQuery('')} className="search-clear-btn">
-                ×
-              </button>
-            )}
-          </div>
-
-          <div className="sort-selector-box">
-            <SlidersHorizontal size={13} className="text-slate-400" />
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="sort-select"
-            >
-              <option value="volume">取引高順 (Volume)</option>
-              <option value="gap">⚡ 世論ギャップ大</option>
-              <option value="trending">🔥 24h急変動順</option>
-            </select>
-          </div>
-        </div>
+    <section className="questions" id="questions">
+      <div className="questions-head">
+        <h2>世界はこう見ている。<br />あなたは？</h2>
+        <p>世界最大の予測市場 Polymarket の確率を日本語で。日本のみんなの予想は、投票すると見られます。</p>
       </div>
 
-      {/* 話題のホットキーワード（クイック絞り込み） */}
-      {hotKeywords.length > 0 && (
-      <div className="hot-keywords-row">
-        <span className="hot-keywords-label">注目の話題:</span>
-        <div className="hot-keywords-list">
-          {hotKeywords.map((hk) => {
-            const isSelected = searchQuery === hk.keyword;
-            return (
-              <button
-                key={hk.keyword}
-                onClick={() => setSearchQuery(isSelected ? '' : hk.keyword)}
-                className={`hot-keyword-chip ${isSelected ? 'active' : ''}`}
-              >
-                #{hk.label}
-              </button>
-            );
-          })}
-        </div>
+      <div className="questions-tools">
+        <nav className="kinds" aria-label="問いの分類">
+          {UNIFIED_CATEGORIES.map(cat => (
+            <button key={cat.id} aria-pressed={selectedCategory === cat.id} onClick={() => onSelectCategory(cat.id)}>
+              {cat.id === 'all' ? 'すべて' : plainLabel(cat.label)}
+            </button>
+          ))}
+        </nav>
+        <input
+          type="search"
+          aria-label="問いを検索"
+          placeholder="問いを検索"
+          value={searchQuery}
+          onChange={e => setSearchQuery(e.target.value)}
+        />
+        <select aria-label="並び順" value={sortBy} onChange={e => setSortBy(e.target.value as SortOption)}>
+          {Object.entries(SORTS).map(([id, { label }]) => <option key={id} value={id}>{label}</option>)}
+        </select>
       </div>
-      )}
 
-      {/* 自動フィット・マーケットカードグリッド */}
-      <div className="markets-cards-grid">
-        {filteredEvents.map((event) => {
+      <div className="tiles">
+        {visible.map(event => {
           const userVote = userVotes[event.id] || userVotes[event.slug];
-          const hasVoted = Boolean(userVote);
-          const worldYes = event.worldProbYes;
-          const japanYes = event.japanVotes.percentYes;
-          const gap = Math.abs(worldYes - japanYes);
-          const hasGap = event.japanVotes.total >= 3 && gap >= 10;
-          const isUp = event.probChange24h >= 0;
-
-          // AI 次回カタリスト
-          const catalyst = event.aiInsight?.keyCatalysts?.[0];
+          const isExpired = Boolean(event.isExpired || (event.endDate && new Date(event.endDate).getTime() < Date.now()));
+          const hasEnoughVotes = event.japanVotes.total >= 3;
+          const subject = framingOf(event).subject;
 
           return (
-            <a 
-              key={event.id}
-              href={`/market/${encodeURIComponent(event.slug || event.id)}`}
-              className={`market-card-item ${hasVoted ? 'voted-card' : ''} no-underline`}
-              onClick={(e) => {
-                // If user clicks on button inside or default link
-                if ((e.target as HTMLElement).closest('button')) {
-                  return;
-                }
-                e.preventDefault();
-                if (onOpenDetail) onOpenDetail(event);
-                else onSelectEvent(event);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  if (onOpenDetail) onOpenDetail(event);
-                  else onSelectEvent(event);
-                }
-              }}
-              tabIndex={0}
-              aria-label={`${event.titleJa || event.title}の詳細を見る`}
-            >
-              {/* カードヘッダー：カテゴリ ＆ 変動率 */}
-              <div className="card-top-row">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  {event.iconUrl ? (
-                    <img 
-                      src={event.iconUrl} 
-                      alt="" 
-                      loading="lazy"
-                      className="w-4 h-4 rounded-full object-cover flex-shrink-0 bg-slate-800 border border-slate-700/60"
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = 'none';
-                      }}
-                    />
-                  ) : null}
-                  <span className="card-category-tag">{event.categoryLabel}</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  {hasGap && (
-                    <span className="card-gap-badge" title={`世界とお茶の間の見解に大きな乖離があります（サンプル数: ${event.japanVotes.total}票）`}>
-                      <Zap size={10} />
-                      <span>{gap}% 乖離 (n={event.japanVotes.total})</span>
-                    </span>
-                  )}
-                  <span className={`card-delta-tag ${isUp ? 'pos' : 'neg'}`}>
-                    {isUp ? <TrendingUp size={11} /> : <TrendingDown size={11} />}
-                    <span>{isUp ? '+' : ''}{event.probChange24h}%</span>
-                  </span>
-                </div>
-              </div>
-
-              {/* カードメインタイトル */}
-              <h3 className="card-market-title" title={event.titleJa || event.title}>
-                {event.titleJa || event.title}
+            <article key={event.id} className="tile">
+              <p className="tile-meta">{plainLabel(event.categoryLabel)}　{formatDate(event.endDate)}まで</p>
+              <h3>
+                <a href={`/market/${encodeURIComponent(event.slug || event.id)}`} onClick={navClick(() => onOpenDetail(event))}>
+                  {event.titleJa || event.title}
+                </a>
               </h3>
-
-              {/* ⭐️ デュアル世論スプレッド（世界マネー vs 日本世論） */}
-              <div className="card-spread-container">
-                <div className="spread-row world-row">
-                  <div className="spread-label">
-                    <Globe2 size={12} className="text-cyan-400" />
-                    <span>世界マネー</span>
-                  </div>
-                  <div className="spread-bar-wrap">
-                    <div className="spread-bar-fill world-fill" style={{ width: `${worldYes}%` }}></div>
-                  </div>
-                  <span className="spread-val font-mono text-cyan-400 font-bold">{worldYes}%</span>
-                </div>
-
-                <div className="spread-row japan-row">
-                  <div className="spread-label">
-                    <span className="text-xs">🇯🇵</span>
-                    <span>日本世論</span>
-                  </div>
-                  {hasVoted ? (
-                    <>
-                      <div className="spread-bar-wrap">
-                        <div className="spread-bar-fill japan-fill" style={{ width: `${japanYes}%` }}></div>
-                      </div>
-                      <span className="spread-val font-mono text-emerald-400 font-bold">{japanYes}%</span>
-                    </>
-                  ) : (
-                    <div className="spread-locked-hint">
-                      <Lock size={10} />
-                      <span>投票で解禁</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* 🎯 1タップ即時投票ボタングループ または 🏛️ 公選法ブラックアウト または 🏁 締切終了 */}
-              {event.isExpired || (event.endDate && new Date(event.endDate).getTime() < Date.now()) ? (
-                <div className="card-blackout-badge opacity-80" onClick={(e) => e.stopPropagation()}>
-                  <span className="text-slate-400 font-mono">🏁 投票受付終了</span>
-                </div>
-              ) : event.isElectionBlackout ? (
-                <div className="card-blackout-badge" onClick={(e) => e.stopPropagation()}>
-                  <span>🏛️ 公選法第138条の3 遵守（選挙期間中受付休止）</span>
-                </div>
-              ) : (
-                <div className="card-quick-vote-row" onClick={(e) => e.stopPropagation()}>
-                  <button
-                    onClick={() => onVote(event.id, 'YES')}
-                    disabled={hasVoted}
-                    className={`btn-card-vote btn-vote-yes ${userVote === 'YES' ? 'selected' : ''}`}
-                  >
-                    <span className="vote-label">YES</span>
-                    {userVote === 'YES' && <CheckCircle2 size={13} className="text-emerald-400" />}
-                  </button>
-
-                  <button
-                    onClick={() => onVote(event.id, 'NO')}
-                    disabled={hasVoted}
-                    className={`btn-card-vote btn-vote-no ${userVote === 'NO' ? 'selected' : ''}`}
-                  >
-                    <span className="vote-label">NO</span>
-                    {userVote === 'NO' && <CheckCircle2 size={13} className="text-rose-400" />}
-                  </button>
-                </div>
-              )}
-
-              {/* 🪄 Gemini 次回注目カタリスト予報 */}
-              {catalyst && (
-                <div className="card-catalyst-snippet">
-                  <Sparkles size={11} className="text-amber-400 flex-shrink-0" />
-                  <span className="catalyst-text-ellipsis">次回: {catalyst}</span>
-                </div>
-              )}
-
-              {/* カードフッター */}
-              <div className="card-footer-row">
-                <div className="card-footer-metrics font-mono">
-                  <span>${Math.round((event.volume24hUsd || 0) / 1000)}k Vol.</span>
-                  <span>•</span>
-                  <span className="flex items-center gap-1">
-                    <Calendar size={10} />
-                    <span>
-                      {(() => {
-                        const raw = event.endDate || '';
-                        if (!raw) return '随時';
-                        const clean = raw.split('T')[0];
-                        const parts = clean.split('-');
-                        if (parts.length === 3) {
-                          const [y, m, d] = parts;
-                          const currentYear = String(new Date().getFullYear());
-                          if (y !== currentYear) {
-                            return `${y}/${m}/${d}`;
-                          }
-                          return `${m}/${d}`;
-                        }
-                        return raw.replace('2026年', '').replace('2026-', '');
-                      })()}
-                    </span>
-                  </span>
-                </div>
-
-                {onOpenDetail && (
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onOpenDetail(event);
-                    }}
-                    className="btn-card-detail-link"
-                    title="個別深層分析ページへ"
-                  >
-                    <span>詳細</span>
-                    <ExternalLink size={10} />
-                  </button>
+              <div className="tile-odds">
+                {event.hasWorldOdds === false ? (
+                  <span>日本だけの問いです</span>
+                ) : (
+                  <><span>世界の予想{subject && `（${subject}）`}</span><b>{event.worldProbYes}%</b></>
                 )}
               </div>
-            </a>
+              {userVote ? (
+                <p className="tile-result">
+                  <b className={`stamp ${userVote.toLowerCase()}`}>{userVote}</b>
+                  <span>
+                    {hasEnoughVotes
+                      ? `日本の予想は YES ${event.japanVotes.percentYes}%（n=${event.japanVotes.total}）`
+                      : `日本の予想は集計中（n=${event.japanVotes.total}、3票から表示）`}
+                  </span>
+                </p>
+              ) : isExpired ? (
+                <p className="tile-result">投票の受付は終わりました</p>
+              ) : event.isElectionBlackout ? (
+                <p className="tile-result">公選法第138条の3 遵守（選挙期間中受付休止）</p>
+              ) : (
+                <div className="tile-vote">
+                  <button onClick={() => onVote(event.id, 'YES')} aria-label={`${event.titleJa} に YES`}>YES</button>
+                  <button onClick={() => onVote(event.id, 'NO')} aria-label={`${event.titleJa} に NO`}>NO</button>
+                </div>
+              )}
+            </article>
           );
         })}
       </div>
 
-      {filteredEvents.length === 0 && (
-        <div className="empty-markets-card">
-          <p className="text-sm text-slate-400">該当する観測銘柄が見つかりませんでした。</p>
-          <button onClick={() => { onSelectCategory('all'); setSearchQuery(''); }} className="btn-reset-filters">
-            すべての観測銘柄を表示
-          </button>
+      {matched.length === 0 && (
+        <div className="questions-more">
+          <p>当てはまる問いが見つかりませんでした。</p>
+          <button className="pill" onClick={() => { onSelectCategory('all'); setSearchQuery(''); }}>すべての問いを見る</button>
+        </div>
+      )}
+      {!showAll && matched.length > INITIAL_COUNT && (
+        <div className="questions-more">
+          <button className="pill" onClick={() => setShowAll(true)}>残り{matched.length - INITIAL_COUNT}問も見る</button>
         </div>
       )}
     </section>

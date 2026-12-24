@@ -6,8 +6,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#020617",
-  "theme_color": "#020617",
+  "background_color": "#ffd21a",
+  "theme_color": "#ffd21a",
   "categories": ["finance", "news", "utilities"],
   "icons": [
     {
