@@ -6,7 +6,7 @@ import { navClick } from '../utils/navClick';
 interface HeaderProps {
   onGoHome: () => void;
   onOpenQuestions: () => void;
-  onOpenGuide: (slug?: string) => void;
+  onOpenGuide: () => void;
   onOpenAbout: () => void;
   onOpenTrackRecord: () => void;
   onOpenPropose: () => void;
@@ -52,7 +52,7 @@ export const Header: React.FC<HeaderProps> = ({
       <nav id="site-nav" className={`site-nav ${isMenuOpen ? 'is-open' : ''}`} aria-label="メイン">
         <a href="/#questions" onClick={go(onOpenQuestions)}>いまの問い</a>
         <a href="/track-record" onClick={go(onOpenTrackRecord)}>的中記録</a>
-        <a href="/guide/polymarket-japan" onClick={go(() => onOpenGuide('polymarket-japan'))}>Polymarket解説</a>
+        <a href="/guide/polymarket-japan" onClick={go(onOpenGuide)}>Polymarket解説</a>
         <a href="/about" onClick={go(onOpenAbout)}>このサイトについて</a>
         <a href="/forecast" onClick={go(onOpenMyForecast)}>
           自分の予想{userVotesCount > 0 && `（${userVotesCount}）`}

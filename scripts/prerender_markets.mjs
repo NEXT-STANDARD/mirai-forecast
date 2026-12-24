@@ -97,8 +97,8 @@ function staticBody({ h1, lead, currentPath, facts = [], links = [], linksHeadin
   const factsHtml = facts.length
     ? `<dl>${facts.map(([k, v]) => `<dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd>`).join('')}</dl>`
     : '';
-  // 新しい見た目のページは黄色の地。JSが動く前だけ暗い画面が見えるのを防ぐ
-  const isNewLook = currentPath === '/' || currentPath === '/challenge-2027';
+  // サイトは黄色の地。埋め込みだけは、貼られた先での見た目を変えないため元の暗い色のまま
+  const isEmbed = currentPath.startsWith('/embed/');
   const linksHtml = links.length
     ? `<h2>${escapeHtml(linksHeading)}</h2><ul>${links
         .map(([href, label]) => `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`)
@@ -112,8 +112,8 @@ function staticBody({ h1, lead, currentPath, facts = [], links = [], linksHeadin
     + '#root ul{margin:.5rem 0;padding-left:1.25rem}#root li{margin:.35rem 0;list-style:disc}'
     + '#root dt{font-weight:700;margin-top:.5rem}#root dd{margin:0 0 .25rem}'
     + '#root a{color:#7dd3fc;text-decoration:underline}'
-    + (isNewLook ? 'body{background:#ffd21a;color:#17130a}body::after{content:none}#root a{color:#17130a}' : '') + '</style>';
-  const footerNoteHtml = '<footer style="margin-top:2rem;padding-top:1rem;border-top:1px solid #1e293b;font-size:0.8rem;' + (isNewLook ? '' : 'color:#94a3b8;') + '"><p>© 2026 未来レーダー (MiraiRadar.com) ｜ 運営：ＤＥＬＩＣＩＯＵＳ株式会社（届出電気通信事業者：Ａ－０８－２４２３７）</p></footer>';
+    + (isEmbed ? 'body{background:#020617;color:#f8fafc}' : 'body{background:#ffd21a;color:#17130a}#root{padding:0 1rem}#root a{color:#17130a}') + '</style>';
+  const footerNoteHtml = '<footer style="margin-top:2rem;padding-top:1rem;border-top:1px solid #1e293b;font-size:0.8rem;' + (isEmbed ? 'color:#94a3b8;' : '') + '"><p>© 2026 未来レーダー (MiraiRadar.com) ｜ 運営：ＤＥＬＩＣＩＯＵＳ株式会社（届出電気通信事業者：Ａ－０８－２４２３７）</p></footer>';
   return '<div id="root">' + shellStyle
     + `<h1>${escapeHtml(h1)}</h1><p>${escapeHtml(lead)}</p>`
     + factsHtml + linksHtml + navHtml(currentPath)

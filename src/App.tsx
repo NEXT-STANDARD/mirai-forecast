@@ -1,17 +1,15 @@
 import { useState, useEffect, useCallback, lazy, Suspense, useRef } from 'react';
 import { Header } from './components/Header';
 import { HomePage } from './components/HomePage';
-import { OgpPreviewModal } from './components/OgpPreviewModal';
+import { ShareModal } from './components/ShareModal';
 import { ComplianceBanner } from './components/ComplianceBanner';
 import { ProposeTopicModal } from './components/ProposeTopicModal';
 import { OnboardingModal } from './components/OnboardingModal';
 import { EmbedModal } from './components/EmbedModal';
 import { DataExportModal } from './components/DataExportModal';
-import { PwaInstallBanner } from './components/PwaInstallBanner';
 import { TermsModal } from './components/TermsModal';
-import { InfographicStudioModal } from './components/InfographicStudioModal';
 
-// 🚀 コードスプリッティング（初期ロード爆速化）
+// トップ以外のページは、開いたときに読み込む
 const LetterToMikePage = lazy(() => import('./components/LetterToMikePage').then(m => ({ default: m.LetterToMikePage })));
 const AdminConsolePage = lazy(() => import('./components/AdminConsolePage').then(m => ({ default: m.AdminConsolePage })));
 const AiConnectorPage = lazy(() => import('./components/AiConnectorPage').then(m => ({ default: m.AiConnectorPage })));
@@ -32,6 +30,10 @@ import { CHALLENGE } from './services/challengeService';
 import { cyberSound } from './utils/cyberSound';
 import type { MarketItem, CategoryType, StreakData } from './types';
 
+const currentPath = (): string => window.location.pathname.replace(/\/+$/, '') || '/';
+
+const Loading = () => <p className="play-loading" role="status">読み込み中…</p>;
+
 export function App() {
   // 🔌 外部メディア・ブログ用 /embed/:slug ルーティング
   const embedSlug = typeof window !== 'undefined' && window.location.pathname.startsWith('/embed/')
@@ -48,115 +50,42 @@ export function App() {
 
   const [selectedCategory, setSelectedCategory] = useState<CategoryType>('all');
   const [events, setEvents] = useState<MarketItem[]>(INITIAL_EVENTS);
-  const [selectedShareEvent, setSelectedShareEvent] = useState<MarketItem | null>(null);
-  const [selectedEmbedEvent, setSelectedEmbedEvent] = useState<MarketItem | null>(null);
-  const [selectedDataExportEvent, setSelectedDataExportEvent] = useState<MarketItem | null>(null);
-  const [selectedInfographicEvent, setSelectedInfographicEvent] = useState<MarketItem | null>(null);
-  const [isProposeModalOpen, setIsProposeModalOpen] = useState(false);
-  const [isTermsOpen, setIsTermsOpen] = useState(false);
-  const [termsTab, setTermsTab] = useState<'terms' | 'privacy'>('terms');
-  
-  // 🎍 予想チャレンジ。開いているかは state に持たず、描画のたびに URL から決める。
-  //   他ページを開く処理は必ず pushState するので、各 handleOpen* に「閉じる」を足す必要がない
-  const isChallengeOpen = typeof window !== 'undefined'
-    && (window.location.pathname.replace(/\/+$/, '') || '/') === CHALLENGE.path;
-  const [, rerenderOnNavigation] = useState(0);
+  /** 開いている小窓。問いについての小窓は、30秒ごとの更新が映るように ID だけを持つ */
+  const [modal, setModal] = useState<
+    | { kind: 'share' | 'embed' | 'data'; id: string }
+    | { kind: 'propose' | 'howto' | 'terms' | 'privacy' }
+    | null
+  >(null);
+  const closeModal = () => setModal(null);
+
+  // 開いているページは URL だけで決める。末尾のスラッシュは無視する
+  const [path, setPath] = useState(currentPath);
   useEffect(() => {
-    const onPopState = () => rerenderOnNavigation(n => n + 1);
+    const onPopState = () => { setModal(null); setPath(currentPath()); };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
-  const handleOpenChallenge = () => {
-    window.history.pushState({}, '', CHALLENGE.path);
-    rerenderOnNavigation(n => n + 1);
+  const navigate = (to: string) => {
+    window.history.pushState({}, '', to);
+    setPath(currentPath());
     window.scrollTo({ top: 0 });
   };
+  const openMarket = (market: MarketItem) => navigate(`/market/${encodeURIComponent(market.slug || market.id)}`);
+  const goHome = () => { setSelectedCategory('all'); navigate('/'); };
+  const openQuestions = () => {
+    if (path !== '/') navigate('/');
+    requestAnimationFrame(() => document.getElementById('questions')?.scrollIntoView());
+  };
 
-  // 使い方の説明。初回に自動では開かず、フッターの「使い方」から開く
-  const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
+  const isLocalhost = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
-  // 📖 ガイド記事ページルーティング (/guide/:slug) - 末尾スラッシュ完全耐性
-  const [guideSlug, setGuideSlug] = useState<string | null>(() => {
-    if (typeof window === 'undefined') return null;
-    const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
-    const match = cleanPath.match(/^\/guide\/(.+)$/);
-    return match ? decodeURIComponent(match[1]) : null;
-  });
-
-  // 個別銘柄ページルーティング (/market/:slug or /market/:id) - 末尾スラッシュ完全耐性
-  const [detailMarketId, setDetailMarketId] = useState<string | null>(() => {
-    if (typeof window === 'undefined') return null;
-    const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
-    const match = cleanPath.match(/^\/market\/(.+)$/);
-    return match ? decodeURIComponent(match[1]) : null;
-  });
-
-  const isLocalhost = typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
-
-  // 🏆 予報士ハブ個別ページルーティング (/forecast, /profile, /rankings)
-  const [isForecastHubOpen, setIsForecastHubOpen] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
-    return (
-      cleanPath === '/forecast' ||
-      cleanPath === '/profile' ||
-      cleanPath === '/rankings'
-    );
-  });
-
-  // 🏛️ 公式「About Us（私たちについて）」ページルーティング (/about) - 末尾スラッシュ完全耐性
-  const [isAboutPageOpen, setIsAboutPageOpen] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
-    return cleanPath === '/about';
-  });
-
-  // 🎯 的中トラックレコード (/track-record) - 末尾スラッシュ完全耐性
-  const [isTrackRecordOpen, setIsTrackRecordOpen] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
-    return cleanPath === '/track-record';
-  });
-
-  // 🔌 メディア・ブログ向け 埋め込み配給ガイド (/embed-guide, /widgets) - 末尾スラッシュ完全耐性
-  const [isEmbedGuideOpen, setIsEmbedGuideOpen] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
-    return cleanPath === '/embed-guide' || cleanPath === '/widgets';
-  });
-
-  // 🎓 公認クリエイター制度 ＆ 独自銘柄申請 (/creators, /creator-program) - 末尾スラッシュ完全耐性
-  const [isCreatorsOpen, setIsCreatorsOpen] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
-    return cleanPath === '/creators' || cleanPath === '/creator-program';
-  });
-
-  // 本番環境で /admin にアクセスされた場合は即座にトップページへ自動リダイレクト
+  // 管理画面は手元だけ。本番で /admin を開いたらトップへ
   useEffect(() => {
-    if (!isLocalhost && typeof window !== 'undefined' && (window.location.pathname.replace(/\/+$/, '') || '/') === '/admin') {
-      window.history.replaceState({}, '', '/');
-    }
-  }, [isLocalhost]);
+    if (path !== '/admin' || isLocalhost) return;
+    window.history.replaceState({}, '', '/');
+    setPath('/');
+  }, [path, isLocalhost]);
 
-  const [isLetterPageOpen, setIsLetterPageOpen] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return (window.location.pathname.replace(/\/+$/, '') || '/') === '/letter-to-mike';
-  });
-  const [isAiConnectorOpen, setIsAiConnectorOpen] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
-    return cleanPath === '/ai-connector';
-  });
-  const [isDevelopersOpen, setIsDevelopersOpen] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    const cleanPath = window.location.pathname.replace(/\/+$/, '') || '/';
-    return cleanPath === '/developers';
-  });
-  const [isAdminOpen, setIsAdminOpen] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return isLocalhost && (window.location.pathname.replace(/\/+$/, '') || '/') === '/admin';
-  });
   // N-54: 連打をレンダーをまたがずに止めるための同期ガード
   const votedGuardRef = useRef<Record<string, boolean>>({});
   const [userVotes, setUserVotes] = useState<Record<string, 'YES' | 'NO'>>(() => {
@@ -192,433 +121,6 @@ export function App() {
   // 初回の取得が終わったか。終わるまでは、銘柄ページの URL でトップを出さない
   const [hasLoaded, setHasLoaded] = useState(false);
 
-  // URL 履歴管理
-  const handleOpenAbout = () => {
-    setDetailMarketId(null);
-    setGuideSlug(null);
-    setIsAdminOpen(false);
-    setIsLetterPageOpen(false);
-    setIsAiConnectorOpen(false);
-    setIsForecastHubOpen(false);
-    setIsAboutPageOpen(true);
-    setIsTrackRecordOpen(false);
-    setIsEmbedGuideOpen(false);
-    setIsCreatorsOpen(false);
-    window.history.pushState({}, '', '/about');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleCloseAbout = () => {
-    setIsAboutPageOpen(false);
-    setIsTrackRecordOpen(false);
-    setIsEmbedGuideOpen(false);
-    setIsCreatorsOpen(false);
-    window.history.pushState({}, '', '/');
-  };
-
-  const handleOpenTrackRecord = () => {
-    setDetailMarketId(null);
-    setGuideSlug(null);
-    setIsAdminOpen(false);
-    setIsLetterPageOpen(false);
-    setIsAiConnectorOpen(false);
-    setIsForecastHubOpen(false);
-    setIsAboutPageOpen(false);
-    setIsTrackRecordOpen(true);
-    setIsEmbedGuideOpen(false);
-    setIsCreatorsOpen(false);
-    window.history.pushState({}, '', '/track-record');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleCloseTrackRecord = () => {
-    setIsTrackRecordOpen(false);
-    window.history.pushState({}, '', '/');
-  };
-
-  const handleOpenEmbedGuide = () => {
-    setDetailMarketId(null);
-    setGuideSlug(null);
-    setIsAdminOpen(false);
-    setIsLetterPageOpen(false);
-    setIsAiConnectorOpen(false);
-    setIsForecastHubOpen(false);
-    setIsAboutPageOpen(false);
-    setIsTrackRecordOpen(false);
-    setIsEmbedGuideOpen(true);
-    setIsCreatorsOpen(false);
-    window.history.pushState({}, '', '/embed-guide');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleCloseEmbedGuide = () => {
-    setIsEmbedGuideOpen(false);
-    window.history.pushState({}, '', '/');
-  };
-
-  const handleOpenCreators = () => {
-    setDetailMarketId(null);
-    setGuideSlug(null);
-    setIsAdminOpen(false);
-    setIsLetterPageOpen(false);
-    setIsAiConnectorOpen(false);
-    setIsForecastHubOpen(false);
-    setIsAboutPageOpen(false);
-    setIsTrackRecordOpen(false);
-    setIsEmbedGuideOpen(false);
-    setIsCreatorsOpen(true);
-    window.history.pushState({}, '', '/creators');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleCloseCreators = () => {
-    setIsCreatorsOpen(false);
-    window.history.pushState({}, '', '/');
-  };
-
-  const handleOpenMarketDetail = (market: MarketItem) => {
-    setIsAboutPageOpen(false);
-    setIsTrackRecordOpen(false);
-    setIsEmbedGuideOpen(false);
-    setIsCreatorsOpen(false);
-    setIsAiConnectorOpen(false);
-    setIsForecastHubOpen(false);
-    setIsAdminOpen(false);
-    setIsLetterPageOpen(false);
-    setGuideSlug(null);
-    setDetailMarketId(market.slug || market.id);
-    window.history.pushState({}, '', `/market/${encodeURIComponent(market.slug || market.id)}`);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleCloseMarketDetail = () => {
-    setDetailMarketId(null);
-    window.history.pushState({}, '', '/');
-  };
-
-  const handleOpenGuide = (slug: string = 'polymarket-japan') => {
-    setDetailMarketId(null);
-    setIsAboutPageOpen(false);
-    setIsTrackRecordOpen(false);
-    setIsEmbedGuideOpen(false);
-    setIsCreatorsOpen(false);
-    setIsAdminOpen(false);
-    setIsLetterPageOpen(false);
-    setIsAiConnectorOpen(false);
-    setIsForecastHubOpen(false);
-    setGuideSlug(slug);
-    window.history.pushState({}, '', `/guide/${encodeURIComponent(slug)}`);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleCloseGuide = () => {
-    setGuideSlug(null);
-    window.history.pushState({}, '', '/');
-  };
-
-  const handleOpenLetter = () => {
-    setDetailMarketId(null);
-    setGuideSlug(null);
-    setIsAboutPageOpen(false);
-    setIsTrackRecordOpen(false);
-    setIsEmbedGuideOpen(false);
-    setIsCreatorsOpen(false);
-    setIsAdminOpen(false);
-    setIsAiConnectorOpen(false);
-    setIsForecastHubOpen(false);
-    setIsLetterPageOpen(true);
-    window.history.pushState({}, '', '/letter-to-mike');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleCloseLetter = () => {
-    setIsLetterPageOpen(false);
-    window.history.pushState({}, '', '/');
-  };
-
-  const handleOpenForecastHub = () => {
-    setDetailMarketId(null);
-    setGuideSlug(null);
-    setIsAboutPageOpen(false);
-    setIsTrackRecordOpen(false);
-    setIsEmbedGuideOpen(false);
-    setIsCreatorsOpen(false);
-    setIsAdminOpen(false);
-    setIsLetterPageOpen(false);
-    setIsAiConnectorOpen(false);
-    setIsForecastHubOpen(true);
-    window.history.pushState({}, '', '/forecast');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleCloseForecastHub = () => {
-    setIsForecastHubOpen(false);
-    window.history.pushState({}, '', '/');
-  };
-
-  const handleOpenAdmin = () => {
-    setDetailMarketId(null);
-    setGuideSlug(null);
-    setIsAboutPageOpen(false);
-    setIsTrackRecordOpen(false);
-    setIsEmbedGuideOpen(false);
-    setIsCreatorsOpen(false);
-    setIsLetterPageOpen(false);
-    setIsAiConnectorOpen(false);
-    setIsForecastHubOpen(false);
-    setIsAdminOpen(true);
-    window.history.pushState({}, '', '/admin');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleCloseAdmin = () => {
-    setIsAdminOpen(false);
-    window.history.pushState({}, '', '/');
-  };
-
-  const handleOpenAiConnector = () => {
-    setDetailMarketId(null);
-    setGuideSlug(null);
-    setIsAboutPageOpen(false);
-    setIsTrackRecordOpen(false);
-    setIsEmbedGuideOpen(false);
-    setIsCreatorsOpen(false);
-    setIsAdminOpen(false);
-    setIsLetterPageOpen(false);
-    setIsForecastHubOpen(false);
-    setIsDevelopersOpen(false);
-    setIsAiConnectorOpen(true);
-    window.history.pushState({}, '', '/ai-connector');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleCloseAiConnector = () => {
-    setIsAiConnectorOpen(false);
-    window.history.pushState({}, '', '/');
-  };
-
-  const handleOpenDevelopers = () => {
-    setDetailMarketId(null);
-    setGuideSlug(null);
-    setIsAboutPageOpen(false);
-    setIsTrackRecordOpen(false);
-    setIsEmbedGuideOpen(false);
-    setIsCreatorsOpen(false);
-    setIsAdminOpen(false);
-    setIsLetterPageOpen(false);
-    setIsForecastHubOpen(false);
-    setIsAiConnectorOpen(false);
-    setIsDevelopersOpen(true);
-    window.history.pushState({}, '', '/developers');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleCloseDevelopers = () => {
-    setIsDevelopersOpen(false);
-    window.history.pushState({}, '', '/');
-  };
-
-  const handleGoHome = () => {
-    setDetailMarketId(null);
-    setGuideSlug(null);
-    setIsAboutPageOpen(false);
-    setIsTrackRecordOpen(false);
-    setIsEmbedGuideOpen(false);
-    setIsCreatorsOpen(false);
-    setIsLetterPageOpen(false);
-    setIsAdminOpen(false);
-    setIsAiConnectorOpen(false);
-    setIsDevelopersOpen(false);
-    setIsForecastHubOpen(false);
-    setSelectedCategory('all');
-    window.history.pushState({}, '', '/');
-    rerenderOnNavigation(n => n + 1);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleOpenQuestions = () => {
-    if (window.location.pathname !== '/') handleGoHome();
-    requestAnimationFrame(() => document.getElementById('questions')?.scrollIntoView());
-  };
-
-  // ブラウザの戻る・進む (popstate) の監視
-  useEffect(() => {
-    const handlePopState = () => {
-      const rawPath = window.location.pathname;
-      const path = rawPath.replace(/\/+$/, '') || '/';
-      if (path === '/' || path === '') {
-        setIsAboutPageOpen(false);
-        setIsTrackRecordOpen(false);
-        setIsEmbedGuideOpen(false);
-        setIsCreatorsOpen(false);
-        setIsAdminOpen(false);
-        setIsLetterPageOpen(false);
-        setIsAiConnectorOpen(false);
-        setIsForecastHubOpen(false);
-        setDetailMarketId(null);
-        setGuideSlug(null);
-      } else if (path === '/about') {
-        setIsAboutPageOpen(true);
-        setIsTrackRecordOpen(false);
-        setIsEmbedGuideOpen(false);
-        setIsCreatorsOpen(false);
-        setIsAdminOpen(false);
-        setIsLetterPageOpen(false);
-        setIsAiConnectorOpen(false);
-        setIsForecastHubOpen(false);
-        setDetailMarketId(null);
-        setGuideSlug(null);
-      } else if (path === '/track-record') {
-        setIsTrackRecordOpen(true);
-        setIsAboutPageOpen(false);
-        setIsEmbedGuideOpen(false);
-        setIsCreatorsOpen(false);
-        setIsAdminOpen(false);
-        setIsLetterPageOpen(false);
-        setIsAiConnectorOpen(false);
-        setIsForecastHubOpen(false);
-        setDetailMarketId(null);
-        setGuideSlug(null);
-      } else if (path === '/embed-guide' || path === '/widgets') {
-        setIsEmbedGuideOpen(true);
-        setIsAboutPageOpen(false);
-        setIsTrackRecordOpen(false);
-        setIsCreatorsOpen(false);
-        setIsAdminOpen(false);
-        setIsLetterPageOpen(false);
-        setIsAiConnectorOpen(false);
-        setIsForecastHubOpen(false);
-        setDetailMarketId(null);
-        setGuideSlug(null);
-      } else if (path === '/creators' || path === '/creator-program') {
-        setIsCreatorsOpen(true);
-        setIsAboutPageOpen(false);
-        setIsTrackRecordOpen(false);
-        setIsEmbedGuideOpen(false);
-        setIsAdminOpen(false);
-        setIsLetterPageOpen(false);
-        setIsAiConnectorOpen(false);
-        setIsForecastHubOpen(false);
-        setDetailMarketId(null);
-        setGuideSlug(null);
-      } else if (path === '/admin') {
-        if (isLocalhost) {
-          setIsAboutPageOpen(false);
-          setIsTrackRecordOpen(false);
-          setIsEmbedGuideOpen(false);
-          setIsCreatorsOpen(false);
-          setIsAdminOpen(true);
-          setIsLetterPageOpen(false);
-          setIsAiConnectorOpen(false);
-          setIsForecastHubOpen(false);
-          setDetailMarketId(null);
-          setGuideSlug(null);
-        } else {
-          window.history.replaceState({}, '', '/');
-          setIsAboutPageOpen(false);
-          setIsTrackRecordOpen(false);
-          setIsEmbedGuideOpen(false);
-          setIsCreatorsOpen(false);
-          setIsAdminOpen(false);
-          setIsLetterPageOpen(false);
-          setIsAiConnectorOpen(false);
-          setIsForecastHubOpen(false);
-          setDetailMarketId(null);
-          setGuideSlug(null);
-        }
-      } else if (path === '/letter-to-mike') {
-        setIsAboutPageOpen(false);
-        setIsTrackRecordOpen(false);
-        setIsEmbedGuideOpen(false);
-        setIsCreatorsOpen(false);
-        setIsAdminOpen(false);
-        setIsLetterPageOpen(true);
-        setIsAiConnectorOpen(false);
-        setIsForecastHubOpen(false);
-        setDetailMarketId(null);
-        setGuideSlug(null);
-      } else if (path === '/ai-connector') {
-        setIsAboutPageOpen(false);
-        setIsTrackRecordOpen(false);
-        setIsEmbedGuideOpen(false);
-        setIsCreatorsOpen(false);
-        setIsAdminOpen(false);
-        setIsLetterPageOpen(false);
-        setIsDevelopersOpen(false);
-        setIsAiConnectorOpen(true);
-        setIsForecastHubOpen(false);
-        setDetailMarketId(null);
-        setGuideSlug(null);
-      } else if (path === '/developers') {
-        setIsAboutPageOpen(false);
-        setIsTrackRecordOpen(false);
-        setIsEmbedGuideOpen(false);
-        setIsCreatorsOpen(false);
-        setIsAdminOpen(false);
-        setIsLetterPageOpen(false);
-        setIsAiConnectorOpen(false);
-        setIsDevelopersOpen(true);
-        setIsForecastHubOpen(false);
-        setDetailMarketId(null);
-        setGuideSlug(null);
-      } else if (path === '/forecast' || path === '/profile' || path === '/rankings') {
-        setIsAboutPageOpen(false);
-        setIsTrackRecordOpen(false);
-        setIsEmbedGuideOpen(false);
-        setIsCreatorsOpen(false);
-        setIsAdminOpen(false);
-        setIsLetterPageOpen(false);
-        setIsAiConnectorOpen(false);
-        setIsForecastHubOpen(true);
-        setDetailMarketId(null);
-        setGuideSlug(null);
-      } else {
-        const guideMatch = path.match(/^\/guide\/(.+)$/);
-        if (guideMatch) {
-          setGuideSlug(decodeURIComponent(guideMatch[1]));
-          setDetailMarketId(null);
-          setIsAboutPageOpen(false);
-          setIsTrackRecordOpen(false);
-          setIsEmbedGuideOpen(false);
-          setIsCreatorsOpen(false);
-          setIsAdminOpen(false);
-          setIsLetterPageOpen(false);
-          setIsAiConnectorOpen(false);
-          setIsForecastHubOpen(false);
-          return;
-        }
-
-        const match = path.match(/^\/market\/(.+)$/);
-        if (match) {
-          setDetailMarketId(decodeURIComponent(match[1]));
-          setGuideSlug(null);
-          setIsAboutPageOpen(false);
-          setIsTrackRecordOpen(false);
-          setIsEmbedGuideOpen(false);
-          setIsCreatorsOpen(false);
-          setIsAdminOpen(false);
-          setIsLetterPageOpen(false);
-          setIsAiConnectorOpen(false);
-          setIsForecastHubOpen(false);
-        } else {
-          setDetailMarketId(null);
-          setGuideSlug(null);
-          setIsAboutPageOpen(false);
-          setIsTrackRecordOpen(false);
-          setIsEmbedGuideOpen(false);
-          setIsCreatorsOpen(false);
-          setIsAdminOpen(false);
-          setIsLetterPageOpen(false);
-          setIsAiConnectorOpen(false);
-          setIsForecastHubOpen(false);
-        }
-      }
-    };
-
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
-  }, [isLocalhost]);
-
   // 管理者ショートカット (ローカル環境でのみ有効: Cmd + Shift + A)
   useEffect(() => {
     if (!isLocalhost) return;
@@ -626,11 +128,9 @@ export function App() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.shiftKey && (e.key === 'a' || e.key === 'A')) {
         e.preventDefault();
-        setIsAdminOpen(prev => {
-          const next = !prev;
-          window.history.pushState({}, '', next ? '/admin' : '/');
-          return next;
-        });
+        const next = currentPath() === '/admin' ? '/' : '/admin';
+        window.history.pushState({}, '', next);
+        setPath(next);
       }
     };
 
@@ -648,21 +148,12 @@ export function App() {
       const synced = await syncVotesFromSupabase(baseItems);
       setEvents(synced);
 
-      // URLルーティングチェック
-      const pathname = window.location.pathname;
-      if (pathname === '/admin') {
-        setIsAdminOpen(true);
-      } else if (pathname === '/letter-to-mike') {
-        setIsLetterPageOpen(true);
-      } else if (pathname.startsWith('/topic/')) {
-        const targetSlug = pathname.replace('/topic/', '').trim();
-        const matched = synced.find(e => e.slug === targetSlug || e.id === targetSlug);
-        if (matched) {
-          // 旧URL。いまは銘柄ページが同じ役割を持つ
-          const slug = matched.slug || matched.id;
-          window.history.replaceState({}, '', `/market/${encodeURIComponent(slug)}`);
-          setDetailMarketId(slug);
-        }
+      // 旧URL /topic/ は、いまは問いのページが同じ役割を持つ
+      const topic = currentPath().match(/^\/topic\/(.+)$/);
+      const matched = topic && synced.find(e => e.slug === topic[1] || e.id === topic[1]);
+      if (matched) {
+        window.history.replaceState({}, '', `/market/${encodeURIComponent(matched.slug || matched.id)}`);
+        setPath(currentPath());
       }
     } catch (err) {
       console.error('Error loading market data:', err);
@@ -786,244 +277,105 @@ export function App() {
     return ev && Boolean(ev.resolvedChoice);
   }).length;
 
-  const isMarketLoading = Boolean(detailMarketId) && !hasLoaded
-    && !events.some(e => e.id === detailMarketId || e.slug === detailMarketId);
-  // 新しい見た目にそろえたページ。残りのページは順に移す
-  const isNewLook = isChallengeOpen || !(
-    isAdminOpen || isAboutPageOpen || isTrackRecordOpen || guideSlug || isLetterPageOpen || isAiConnectorOpen
-    || isDevelopersOpen || isEmbedGuideOpen || isCreatorsOpen || isForecastHubOpen || detailMarketId
-  );
+  const marketId = path.startsWith('/market/') ? decodeURIComponent(path.slice('/market/'.length)) : null;
+  const market = marketId ? events.find(e => e.id === marketId || e.slug === marketId) : undefined;
+  const modalEvent = modal && 'id' in modal ? events.find(e => e.id === modal.id) : undefined;
 
-  return (
-    <div className={isNewLook ? 'site-new' : 'site-old min-h-screen bg-primary'}>
-      <Header
-        onGoHome={handleGoHome}
-        onOpenQuestions={handleOpenQuestions}
-        onOpenGuide={handleOpenGuide}
-        onOpenAbout={handleOpenAbout}
-        onOpenTrackRecord={handleOpenTrackRecord}
-        onOpenPropose={() => setIsProposeModalOpen(true)}
-        onOpenMyForecast={handleOpenForecastHub}
-        userVotesCount={Object.keys(userVotes).length}
-        resolvedNotificationsCount={resolvedNotificationsCount}
-      />
-
-      {isChallengeOpen ? (
-        <Suspense fallback={<main className="play-loading">読み込み中…</main>}>
-          <main>
-            <ChallengePage userVotes={userVotes} onVote={handleVote} onBack={handleGoHome} />
-          </main>
-        </Suspense>
-      ) : isAdminOpen && isLocalhost ? (
-        <Suspense fallback={<div className="container main-content py-16 text-center text-cyan-400 font-mono text-xs">⚡ LOADING MISSION CONTROL...</div>}>
-          <main className="container main-content">
-            <AdminConsolePage
-              onBack={handleCloseAdmin}
-              events={events}
-              onRefreshMarkets={loadMarketData}
-            />
-          </main>
-        </Suspense>
-      ) : isAboutPageOpen ? (
-        <Suspense fallback={<div className="container main-content py-16 text-center text-cyan-400 font-mono text-xs">⚡ LOADING ABOUT...</div>}>
-          <main className="container main-content">
-            <AboutPage
-              onBack={handleCloseAbout}
-              onOpenProposeModal={() => setIsProposeModalOpen(true)}
-            />
-          </main>
-        </Suspense>
-      ) : isTrackRecordOpen ? (
-        <Suspense fallback={<div className="container main-content py-16 text-center text-cyan-400 font-mono text-xs">⚡ LOADING TRACK RECORD...</div>}>
-          <main className="container main-content">
-            <TrackRecordPage onBack={handleCloseTrackRecord} />
-          </main>
-        </Suspense>
-      ) : guideSlug ? (
-        <Suspense fallback={<div className="container main-content py-16 text-center text-cyan-400 font-mono text-xs">⚡ LOADING GUIDE...</div>}>
-          <main className="container main-content">
-            <GuideDetailPage
-              slug={guideSlug}
-              allEvents={listedEvents}
-              onSelectEvent={(ev) => handleOpenMarketDetail(ev)}
-              onBack={handleCloseGuide}
-            />
-          </main>
-        </Suspense>
-      ) : isLetterPageOpen ? (
-        <Suspense fallback={<div className="container main-content py-16 text-center text-cyan-400 font-mono text-xs">⚡ LOADING PROTOCOL...</div>}>
-          <main className="container main-content">
-            <LetterToMikePage onBack={handleCloseLetter} />
-          </main>
-        </Suspense>
-      ) : isAiConnectorOpen ? (
-        <Suspense fallback={<div className="container main-content py-16 text-center text-cyan-400 font-mono text-xs">⚡ LOADING CONNECTOR...</div>}>
-          <main className="container main-content">
-            <AiConnectorPage 
-              onBack={handleCloseAiConnector} 
-              onOpenDevelopers={handleOpenDevelopers}
-            />
-          </main>
-        </Suspense>
-      ) : isDevelopersOpen ? (
-        <Suspense fallback={<div className="container main-content py-16 text-center text-cyan-400 font-mono text-xs">⚡ LOADING DEVELOPERS API...</div>}>
-          <main className="container main-content">
-            <DevelopersPage 
-              onBack={handleCloseDevelopers} 
-              onOpenAiConnector={handleOpenAiConnector}
-            />
-          </main>
-        </Suspense>
-      ) : isEmbedGuideOpen ? (
-        <Suspense fallback={<div className="container main-content py-16 text-center text-cyan-400 font-mono text-xs">⚡ LOADING EMBED GUIDE...</div>}>
-          <main className="container main-content">
-            <EmbedGuidePage
-              onBack={handleCloseEmbedGuide}
-              events={events}
-              onSelectEvent={handleOpenMarketDetail}
-            />
-          </main>
-        </Suspense>
-      ) : isCreatorsOpen ? (
-        <Suspense fallback={<div className="container main-content py-16 text-center text-cyan-400 font-mono text-xs">⚡ LOADING CREATORS PROGRAM...</div>}>
-          <main className="container main-content">
-            <CreatorsPage
-              onBack={handleCloseCreators}
-              onOpenPropose={() => setIsProposeModalOpen(true)}
-            />
-          </main>
-        </Suspense>
-      ) : isForecastHubOpen ? (
-        <Suspense fallback={<div className="container main-content py-16 text-center text-cyan-400 font-mono text-xs">⚡ LOADING HUB...</div>}>
-          <main className="container main-content">
-            <ForecastHubPage
-              userVotes={userVotes}
-              events={events}
-              streak={streak}
-              onBack={handleCloseForecastHub}
-              onSelectEvent={(ev) => handleOpenMarketDetail(ev)}
-            />
-          </main>
-        </Suspense>
-      ) : detailMarketId && events.find(e => e.id === detailMarketId || e.slug === detailMarketId) ? (
-        <Suspense fallback={<div className="container main-content py-16 text-center text-cyan-400 font-mono text-xs">⚡ LOADING MARKET...</div>}>
-          <main className="container main-content">
-            <MarketDetailPage
-              item={events.find(e => e.id === detailMarketId || e.slug === detailMarketId)!}
-              allEvents={listedEvents}
-              userVote={userVotes[events.find(e => e.id === detailMarketId || e.slug === detailMarketId)!.id] || null}
-              onVote={handleVote}
-              onOpenShare={(event) => setSelectedShareEvent(event)}
-              onOpenEmbed={(event) => setSelectedEmbedEvent(event)}
-              onOpenDataExport={(event) => setSelectedDataExportEvent(event)}
-              onOpenInfographicStudio={(event) => setSelectedInfographicEvent(event)}
-              onBack={handleCloseMarketDetail}
-              onSelectRelatedEvent={handleOpenMarketDetail}
-              onOpenGuide={handleOpenGuide}
-            />
-          </main>
-        </Suspense>
-      ) : isMarketLoading ? (
-        <main className="container main-content py-16 text-center text-slate-300 text-sm">読み込み中…</main>
-      ) : (
-        <main className="site-new">
+  const renderPage = () => {
+    if (path === CHALLENGE.path) return <ChallengePage userVotes={userVotes} onVote={handleVote} onBack={goHome} />;
+    if (market) {
+      return (
+        <MarketDetailPage
+          item={market}
+          allEvents={listedEvents}
+          userVote={userVotes[market.id] || null}
+          onVote={handleVote}
+          onOpenShare={event => setModal({ kind: 'share', id: event.id })}
+          onOpenEmbed={event => setModal({ kind: 'embed', id: event.id })}
+          onOpenDataExport={event => setModal({ kind: 'data', id: event.id })}
+          onSelectRelatedEvent={openMarket}
+          onOpenGuide={() => navigate('/guide/polymarket-japan')}
+        />
+      );
+    }
+    if (marketId && !hasLoaded) return <Loading />;
+    if (path.startsWith('/guide/')) return <GuideDetailPage allEvents={listedEvents} onSelectEvent={openMarket} />;
+    switch (path) {
+      case '/about': return <AboutPage onOpenPropose={() => setModal({ kind: 'propose' })} />;
+      case '/track-record': return <TrackRecordPage />;
+      case '/letter-to-mike': return <LetterToMikePage />;
+      case '/ai-connector': return <AiConnectorPage onOpenDevelopers={() => navigate('/developers')} />;
+      case '/developers': return <DevelopersPage onOpenAiConnector={() => navigate('/ai-connector')} />;
+      case '/embed-guide':
+      case '/widgets': return <EmbedGuidePage events={listedEvents} />;
+      case '/creators':
+      case '/creator-program': return <CreatorsPage onOpenPropose={() => setModal({ kind: 'propose' })} />;
+      case '/forecast':
+      case '/profile':
+      case '/rankings':
+        return <ForecastHubPage userVotes={userVotes} events={events} streak={streak} onOpenQuestions={openQuestions} onSelectEvent={openMarket} />;
+      default:
+        return (
           <HomePage
             events={listedEvents}
             userVotes={userVotes}
             onVote={handleVote}
             selectedCategory={selectedCategory}
             onSelectCategory={setSelectedCategory}
-            onOpenDetail={handleOpenMarketDetail}
-            onOpenChallenge={handleOpenChallenge}
-            onOpenTrackRecord={handleOpenTrackRecord}
+            onOpenDetail={openMarket}
+            onOpenChallenge={() => navigate(CHALLENGE.path)}
+            onOpenTrackRecord={() => navigate('/track-record')}
           />
+        );
+    }
+  };
+
+  // 管理画面は運営が手元で使う道具なので、旧来の見た目のまま残す
+  if (path === '/admin' && isLocalhost) {
+    return (
+      <Suspense fallback={null}>
+        <main className="container main-content">
+          <AdminConsolePage onBack={goHome} events={events} onRefreshMarkets={loadMarketData} />
         </main>
-      )}
+      </Suspense>
+    );
+  }
 
-      {/* ユーザー提案モーダル */}
-      <ProposeTopicModal
-        isOpen={isProposeModalOpen}
-        onClose={() => setIsProposeModalOpen(false)}
-        onOpenCreators={handleOpenCreators}
+  return (
+    <div className="site-new">
+      <Header
+        onGoHome={goHome}
+        onOpenQuestions={openQuestions}
+        onOpenGuide={() => navigate('/guide/polymarket-japan')}
+        onOpenAbout={() => navigate('/about')}
+        onOpenTrackRecord={() => navigate('/track-record')}
+        onOpenPropose={() => setModal({ kind: 'propose' })}
+        onOpenMyForecast={() => navigate('/forecast')}
+        userVotesCount={Object.keys(userVotes).length}
+        resolvedNotificationsCount={resolvedNotificationsCount}
       />
 
-      {/* X シェアモーダル */}
-      <OgpPreviewModal
-        item={selectedShareEvent}
-        onClose={() => setSelectedShareEvent(null)}
-        userVote={selectedShareEvent ? userVotes[selectedShareEvent.id] || null : null}
-      />
+      <main><Suspense fallback={<Loading />}>{renderPage()}</Suspense></main>
 
-      {/* </> 記事・ブログ埋め込みウィジェットモーダル */}
-      <EmbedModal
-        item={selectedEmbedEvent}
-        onClose={() => setSelectedEmbedEvent(null)}
-        onOpenEmbedGuide={handleOpenEmbedGuide}
-      />
-
-      {/* 📊 金融オルタナティブデータ取得ハブ (CSV / WebMCP / JSON) */}
-      <DataExportModal
-        item={selectedDataExportEvent}
-        onClose={() => setSelectedDataExportEvent(null)}
-        onOpenAiConnector={handleOpenAiConnector}
-      />
-
-      {/* 🎨 𝕏速報インフォグラフィック・スタジオ */}
-      <InfographicStudioModal
-        item={selectedInfographicEvent}
-        onClose={() => setSelectedInfographicEvent(null)}
-      />
-
-
-
-      {/* 🌟 初見オンボーディング・クイックガイドモーダル */}
-      <OnboardingModal
-        isOpen={isOnboardingOpen}
-        onClose={() => setIsOnboardingOpen(false)}
-        onStartPredicting={() => {
-          setIsOnboardingOpen(false);
-          handleOpenQuestions();
-        }}
-      />
+      {modal?.kind === 'propose' && <ProposeTopicModal onClose={closeModal} onOpenCreators={() => navigate('/creators')} />}
+      {modal?.kind === 'share' && modalEvent && <ShareModal item={modalEvent} userVote={userVotes[modalEvent.id] || null} onClose={closeModal} />}
+      {modal?.kind === 'embed' && modalEvent && <EmbedModal item={modalEvent} onClose={closeModal} />}
+      {modal?.kind === 'data' && modalEvent && <DataExportModal item={modalEvent} onClose={closeModal} />}
+      {modal?.kind === 'howto' && <OnboardingModal onClose={closeModal} onStart={() => { closeModal(); openQuestions(); }} />}
+      {(modal?.kind === 'terms' || modal?.kind === 'privacy') && <TermsModal initialTab={modal.kind} onClose={closeModal} />}
 
       <ComplianceBanner
-        onOpenAbout={handleOpenAbout}
-        onOpenAiConnector={handleOpenAiConnector}
-        onOpenDevelopers={handleOpenDevelopers}
-        onOpenEmbedGuide={handleOpenEmbedGuide}
-        onOpenCreators={handleOpenCreators}
-        onOpenLetter={handleOpenLetter}
-        onOpenOnboarding={() => setIsOnboardingOpen(true)}
-        onOpenTerms={() => {
-          setTermsTab('terms');
-          setIsTermsOpen(true);
-        }}
-        onOpenPrivacy={() => {
-          setTermsTab('privacy');
-          setIsTermsOpen(true);
-        }}
+        onOpenAbout={() => navigate('/about')}
+        onOpenAiConnector={() => navigate('/ai-connector')}
+        onOpenDevelopers={() => navigate('/developers')}
+        onOpenEmbedGuide={() => navigate('/embed-guide')}
+        onOpenCreators={() => navigate('/creators')}
+        onOpenLetter={() => navigate('/letter-to-mike')}
+        onOpenOnboarding={() => setModal({ kind: 'howto' })}
+        onOpenTerms={() => setModal({ kind: 'terms' })}
+        onOpenPrivacy={() => setModal({ kind: 'privacy' })}
       />
-
-      {/* ⚖️ 利用規約 ＆ プライバシーポリシーモーダル */}
-      <TermsModal
-        isOpen={isTermsOpen}
-        onClose={() => setIsTermsOpen(false)}
-        initialTab={termsTab}
-      />
-
-      {/* 📱 PWA インストール ＆ WebPush 的中通知バナー */}
-      {!isNewLook && <PwaInstallBanner />}
-
-      {/* ローカル開発用/管理者用 司令室アクセスボタン (開発環境またはキーボードショートカットで表示) */}
-      {import.meta.env.DEV && !isAdminOpen && (
-        <button
-          onClick={handleOpenAdmin}
-          className="fixed bottom-2 left-2 z-50 text-[10px] font-mono font-bold bg-slate-900/90 text-amber-400/80 hover:text-amber-300 border border-amber-500/30 px-2 py-1 rounded shadow-lg backdrop-blur"
-          title="未来レーダー 司令室（Admin Console）"
-        >
-          ⚡ MISSION CONTROL
-        </button>
-      )}
+      {import.meta.env.DEV && <button className="textlink" onClick={() => navigate('/admin')}>管理画面を開く（手元だけに表示）</button>}
     </div>
   );
 }

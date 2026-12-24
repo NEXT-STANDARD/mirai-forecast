@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { UNIFIED_CATEGORIES, type CategoryType, type MarketItem } from '../types';
 import { framingOf } from '../utils/probabilityLabel';
 import { navClick } from '../utils/navClick';
+import { formatDate, plainLabel } from '../utils/format';
 
 interface AllMarketsGridProps {
   events: MarketItem[];
@@ -16,15 +17,6 @@ type SortOption = 'split' | 'gap' | 'volume' | 'moving';
 
 // 最初に出す件数。横に2枚ぶん使う先頭の1枚と合わせて、3列がちょうど3段で埋まる
 const INITIAL_COUNT = 8;
-
-/** 分類名の先頭に付いている絵文字を外す（データ側の表記は他の画面でも使っている） */
-const plainLabel = (label: string): string => label.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, '').trim();
-
-const formatDate = (raw: string): string => {
-  const [y, m, d] = raw.split('T')[0].split('-').map(Number);
-  if (!y || !m || !d) return '随時';
-  return y === new Date().getFullYear() ? `${m}月${d}日` : `${y}年${m}月${d}日`;
-};
 
 /** 世界の予想が五分五分に近いほど小さい。世界の数字が無い問いは最後に回す */
 const certainty = (ev: MarketItem): number => (ev.hasWorldOdds === false ? 100 : Math.abs(ev.worldProbYes - 50));

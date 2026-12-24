@@ -16,8 +16,8 @@
  *   題名から対象を決められない多肢イベントは採点しない（本命は決着後の価格で選ぶと勝者になるため使わない）。
  *
  * 【--rescore-closed】
- *   決着済みトークンは prices-history?interval=max が空を返すため、既存の記録は引き継がれるだけで
- *   採点し直されない。このフラグを付けたときだけ、決着時刻までの期間（startTs/endTs）で取り直す。
+ *   既に公開した決着済みの記録は引き継ぐだけで、採点し直さない。
+ *   このフラグを付けたときだけ、決着時刻までの期間（start/end）で取り直す。
  *   公開中の記録を書き換えるので、--dry-run で旧→新の差分を確かめてから使う。
  *
  * 【日本世論について】
@@ -38,7 +38,7 @@ const OUT = path.resolve(ROOT, 'public', 'data', 'track_record.json');
 const DRY_RUN = process.argv.includes('--dry-run');
 const RESCORE_CLOSED = process.argv.includes('--rescore-closed');
 const DIFF_OUT = (process.argv.find(a => a.startsWith('--diff-out=')) || '').slice('--diff-out='.length) || null;
-// prices-history は期間が長すぎると 400（30日は不可、14日は可を実測）。必要なのは決着の24時間前なので14日で足りる
+// 期間を指定できるのは最大15日。必要なのは決着の24時間前なので14日で足りる
 const RESCORE_WINDOW_MS = 14 * 24 * 60 * 60 * 1000;
 
 const LOOKBACK_MS = 24 * 60 * 60 * 1000;   // 「最後の予測」とみなす時点
@@ -77,10 +77,11 @@ function resolveOutcome(market) {
   };
 }
 
+// 旧窓口 clob.polymarket.com/prices-history は 2026-12-11 に廃止（410）。Data API v2 を使う
 async function fetchHistory(query) {
-  const res = await fetch(`https://clob.polymarket.com/prices-history?${query}`);
-  if (!res.ok) return null;
-  const hist = (await res.json())?.history;
+  const res = await fetch(`https://data-api.polymarket.com/v2/prices-history?bucket_seconds=10800&${query}`);
+  if (!res.ok) { console.warn(`価格履歴を取得できません: HTTP ${res.status}`); return null; }
+  const hist = (await res.json())?.data?.map(d => ({ t: d.timestamp, p: d.price }));
   return Array.isArray(hist) && hist.length > 0 ? hist : null;
 }
 
@@ -97,13 +98,14 @@ function closeTimeOf(market) {
 /** 決着の LOOKBACK_MS 前の価格を「最後の予測」として取り出す。 */
 async function lastForecast(clobTokenId, closeMs = null, allowWindow = RESCORE_CLOSED) {
   if (!clobTokenId) return null;
-  let hist = await fetchHistory(`market=${clobTokenId}&interval=max&fidelity=180`);
-  // AR-4: 決着済みトークンは interval=max が空。明示したときだけ期間指定で取り直す
-  if (!hist && allowWindow && closeMs) {
-    const endTs = Math.floor(closeMs / 1000);
-    const startTs = Math.floor((closeMs - RESCORE_WINDOW_MS) / 1000);
-    hist = await fetchHistory(`market=${clobTokenId}&startTs=${startTs}&endTs=${endTs}&fidelity=180`);
+  // 決着済みでも interval=max は値を返し、その最後の点は「いま」になる。決着後の 0/100% を予測として
+  // 数えないよう、決着済みは必ず決着時刻までの期間で取る。公開済みの記録は allowWindow のときだけ取り直す（AR-4）
+  let query = `token_id=${clobTokenId}&interval=max`;
+  if (closeMs && closeMs <= Date.now()) {
+    if (!allowWindow) return null;
+    query = `token_id=${clobTokenId}&start=${Math.floor((closeMs - RESCORE_WINDOW_MS) / 1000)}&end=${Math.floor(closeMs / 1000)}`;
   }
+  const hist = await fetchHistory(query);
   if (!hist) return null;
 
   const endT = hist[hist.length - 1].t * 1000;

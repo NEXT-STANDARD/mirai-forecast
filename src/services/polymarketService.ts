@@ -374,59 +374,44 @@ export interface HistoricalPricePoint {
 
 const priceHistoryCache: Record<string, { timestamp: number; data: HistoricalPricePoint[] }> = {};
 
+/** 期間ごとの [interval, 1点の幅（秒）]。全期間は12時間幅でないと直近30日しか返らない */
+const PRICE_HISTORY_WINDOWS = {
+  '24H': ['1d', 300],
+  '7D': ['1w', 1800],
+  '30D': ['1m', 7200],
+  'ALL': ['max', 43200],
+} as const;
+
 /**
- * 📈 Polymarket 公式 CLOB prices-history API から実売買時系列データを取得
+ * 📈 Polymarket 公式の価格履歴から実売買時系列データを取得
  */
 export async function fetchMarketPriceHistory(
   clobTokenId: string | undefined,
-  timeframe: '1H' | '24H' | '7D' | '30D' | 'ALL'
+  timeframe: keyof typeof PRICE_HISTORY_WINDOWS
 ): Promise<HistoricalPricePoint[] | null> {
   if (!clobTokenId) return null;
 
   const cacheKey = `${clobTokenId}_${timeframe}`;
   const now = Date.now();
-  const cacheTTL = timeframe === '1H' || timeframe === '24H' ? 30000 : 60000;
+  const cacheTTL = timeframe === '24H' ? 30000 : 60000;
 
   if (priceHistoryCache[cacheKey] && (now - priceHistoryCache[cacheKey].timestamp) < cacheTTL) {
     return priceHistoryCache[cacheKey].data;
   }
 
-  let intervalParam = '1m';
-  let fidelityParam = '60';
-
-  switch (timeframe) {
-    case '1H':
-      intervalParam = '1h';
-      fidelityParam = '1';
-      break;
-    case '24H':
-      intervalParam = '1d';
-      fidelityParam = '5';
-      break;
-    case '7D':
-      intervalParam = '1w';
-      fidelityParam = '30';
-      break;
-    case '30D':
-      intervalParam = '1m';
-      fidelityParam = '120';
-      break;
-    case 'ALL':
-      intervalParam = 'max';
-      fidelityParam = '360';
-      break;
-  }
+  // 旧窓口 clob.polymarket.com/prices-history は 2026-12-11 に廃止（410）。Data API v2 を使う
+  const [interval, bucketSeconds] = PRICE_HISTORY_WINDOWS[timeframe];
 
   try {
-    const url = `https://clob.polymarket.com/prices-history?market=${encodeURIComponent(clobTokenId)}&interval=${intervalParam}&fidelity=${fidelityParam}`;
+    const url = `https://data-api.polymarket.com/v2/prices-history?token_id=${encodeURIComponent(clobTokenId)}&interval=${interval}&bucket_seconds=${bucketSeconds}`;
     const res = await fetch(url);
     if (!res.ok) return null;
 
     const data = await res.json();
-    if (data && Array.isArray(data.history) && data.history.length > 0) {
-      const points: HistoricalPricePoint[] = data.history.map((pt: { t: number; p: number }) => ({
-        t: pt.t,
-        p: Math.round(Number(pt.p) * 100),
+    if (data && Array.isArray(data.data) && data.data.length > 0) {
+      const points: HistoricalPricePoint[] = data.data.map((pt: { timestamp: number; price: number }) => ({
+        t: pt.timestamp,
+        p: Math.round(Number(pt.price) * 100),
       }));
 
       priceHistoryCache[cacheKey] = {

@@ -91,6 +91,16 @@ const pickAmong = (ms: any[]): any =>
   || ms.find(m => yesPercent(m) !== null)
   || ms[0];
 
+/** 確率を出している側（outcomes[0]）の価格履歴を引くためのID。選択肢が何個あっても同じ取り方 */
+function firstTokenId(market: any): string | undefined {
+  try {
+    const ids = typeof market.clobTokenIds === 'string' ? JSON.parse(market.clobTokenIds) : market.clobTokenIds;
+    return Array.isArray(ids) && ids[0] ? String(ids[0]) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 export function resolvePolymarketOdds(
   ev: any,
   dbTitleJa: string = '',
@@ -155,13 +165,6 @@ export function resolvePolymarketOdds(
     const totalVolume = ev.volume || (targetMarket.volume ? parseFloat(targetMarket.volume) : volume24h * 3.5);
     const probChange24h = targetMarket.oneDayPriceChange ? Math.round(parseFloat(targetMarket.oneDayPriceChange) * 100) : 0;
     
-    let clobTokenId: string | undefined = undefined;
-    if (targetMarket.clobTokenIds) {
-      try {
-        const ids = typeof targetMarket.clobTokenIds === 'string' ? JSON.parse(targetMarket.clobTokenIds) : targetMarket.clobTokenIds;
-        if (Array.isArray(ids) && ids[0]) clobTokenId = String(ids[0]);
-      } catch {}
-    }
 
     return {
       probYes,
@@ -170,7 +173,7 @@ export function resolvePolymarketOdds(
       volume24h: Math.round(volume24h),
       totalVolume: Math.round(totalVolume),
       probChange24h,
-      clobTokenId,
+      clobTokenId: firstTokenId(targetMarket),
       isMultiChoice: false,
       leaderName: null,
       marketQuestion: targetMarket.question || targetMarket.groupItemTitle,
@@ -279,6 +282,7 @@ export function resolvePolymarketOdds(
       volume24h: Math.round(volume24h),
       totalVolume: Math.round(totalVolume),
       probChange24h,
+      clobTokenId: firstTokenId(matchedMarket),
       isMultiChoice: true,
       leaderName: null,
       marketQuestion: matchedMarket.question || matchedMarket.groupItemTitle,
@@ -321,6 +325,7 @@ export function resolvePolymarketOdds(
         volume24h: Math.round(volume24h),
         totalVolume: Math.round(totalVolume),
         probChange24h,
+        clobTokenId: firstTokenId(topM),
         isMultiChoice: true,
         leaderName,
         marketQuestion: topM.question || topM.groupItemTitle,
