@@ -24,10 +24,13 @@ body:has(> #root > .site-new)::after { content: none; }   /* 旧デザインの�
 .site-header, .site-footer { font-family: var(--text); }
 
 :is(.site-new, .site-header, .site-footer) :is(a, button, input, select, [tabindex]):focus-visible {
-  outline: 4px solid var(--blue); outline-offset: 3px; border-radius: 8px;
+  outline: 4px solid var(--blue) !important; outline-offset: 3px !important; border-radius: 8px;
 }
-.site-footer :is(a, button):focus-visible { outline-color: var(--yellow); }
-.site-new :is(h1, h2)[tabindex='-1']:focus { outline: none !important; box-shadow: none !important; }   /* index.css の :focus-visible にも勝たせる */
+.site-footer :is(a, button):focus-visible { outline-color: var(--yellow) !important; }
+.site-new :is(h1, h2)[tabindex='-1']:focus-visible, .site-new :is(h1, h2)[tabindex='-1']:focus { outline: none !important; box-shadow: none !important; }   /* index.css の :focus-visible にも勝たせる */
+
+/* 青い面と赤い面、黒い面では、青い枠が見えない */
+.site-new .tile:is(:nth-child(7n + 1), :nth-child(7n + 5), :nth-child(7n)) :is(a, button):focus-visible { outline-color: var(--yellow) !important; }
 
 /* ---------- 部品 ---------- */
 .site-new .pill {
@@ -166,7 +169,7 @@ body:has(> #root > .site-new)::after { content: none; }   /* 旧デザインの�
 .judged-score b { display: block; font: 400 clamp(60px, 7vw, 104px)/1.1 var(--display); }
 .judged-score small { font-size: .4em; }
 .site-new .judged .pill { margin-top: 32px; border-color: #fff; background: #fff; color: var(--ink); }
-.judged :is(a):focus-visible { outline-color: var(--yellow) !important; }
+.site-new .judged a:focus-visible { outline-color: var(--yellow) !important; }
 .judged-list { flex: 1.4 1 460px; min-width: 0; list-style: none; }
 .judged-list li { padding: 24px 0 34px; border-top: 2px solid rgb(255 255 255 / .4); }
 .judged-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 24px; font-size: 18px; font-weight: 700; line-height: 1.5; }
