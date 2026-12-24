@@ -182,7 +182,8 @@ export const ChallengePage: React.FC<ChallengePageProps> = ({ userVotes, onVote,
         {friend && compared.length > 0 && (
           <p className="challenge-friend">友だちと{compared.length}問中{matched}問が同じ予想でした。</p>
         )}
-        <img className="challenge-card" src={cardUrl} width={1200} height={675} alt="わたしの2027年予想カード" />
+        <img className="challenge-card" src={cardUrl} width={1200} height={675} alt="わたしの2027年予想カード" loading="lazy"
+          onError={e => { e.currentTarget.style.display = 'none'; }} />
         <div className="challenge-actions">
           <button className="challenge-primary" onClick={openX}>Xに投稿する</button>
           {canShareImage && <button className="challenge-secondary" onClick={shareWithImage}>画像つきで共有</button>}
