@@ -2,10 +2,10 @@ import { CHALLENGE, type Choice } from '../services/challengeService';
 import { CHALLENGE_ART } from '../components/ChallengeArt';
 
 const FALLBACK = '"Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", "Noto Sans CJK JP", sans-serif';
-const DISPLAY = `"Dela Gothic One", ${FALLBACK}`;
-const TEXT = `"Zen Kaku Gothic New", ${FALLBACK}`;
-const INK = '#17130a';
-const YELLOW = '#ffd21a';
+export const DISPLAY = `"Dela Gothic One", ${FALLBACK}`;
+export const TEXT = `"Zen Kaku Gothic New", ${FALLBACK}`;
+export const INK = '#17130a';
+export const YELLOW = '#ffd21a';
 /** 設問順のマスの色。白い絵が地に溶けない組み合わせにしている */
 const CELLS = ['#8fd8ff', '#ffa8cf', '#8fd8ff', '#ffa8cf', '#fff', '#ffa8cf', '#8fd8ff', '#ffa8cf', '#fff', '#8fd8ff'];
 const FONT_WAIT_MS = 3000;
@@ -13,7 +13,7 @@ const FONT_WAIT_MS = 3000;
 const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms));
 
 /** canvas は読み込み前の書体を黙って代替するので、先に待つ。取れなければ端末の書体で描く */
-const loadFonts = async (text: string): Promise<void> => {
+export const loadFonts = async (text: string): Promise<void> => {
   if (!document.fonts) return;
   const loading = Promise.all([
     document.fonts.load('400 60px "Dela Gothic One"', text),
@@ -22,7 +22,7 @@ const loadFonts = async (text: string): Promise<void> => {
   await Promise.race([loading, wait(FONT_WAIT_MS)]);
 };
 
-const loadArt = (id: string): Promise<HTMLImageElement | null> => {
+export const loadArt = (id: string): Promise<HTMLImageElement | null> => {
   const art = CHALLENGE_ART[id];
   if (!art) return Promise.resolve(null);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="-10 -10 220 220">${art.svg}</svg>`;
@@ -31,7 +31,7 @@ const loadArt = (id: string): Promise<HTMLImageElement | null> => {
   return image.decode().then(() => image, () => null);
 };
 
-const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('ja', { granularity: 'word' }) : null;
+export const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('ja', { granularity: 'word' }) : null;
 
 /** 2行に収める。読点か空白で切れればそこで、だめなら単語の切れ目で、2行の長さが近くなるように折る */
 const wrap = (ctx: CanvasRenderingContext2D, text: string, width: number): string[] => {
@@ -126,7 +126,7 @@ export async function renderChallengeCard(answers: Record<string, Choice>): Prom
   return canvas;
 }
 
-export const cardToFile = (canvas: HTMLCanvasElement): Promise<File | null> =>
+export const cardToFile = (canvas: HTMLCanvasElement, name = 'mirairadar-2027.png'): Promise<File | null> =>
   new Promise(resolve =>
-    canvas.toBlob(blob => resolve(blob && new File([blob], 'mirairadar-2027.png', { type: 'image/png' })), 'image/png')
+    canvas.toBlob(blob => resolve(blob && new File([blob], name, { type: 'image/png' })), 'image/png')
   );

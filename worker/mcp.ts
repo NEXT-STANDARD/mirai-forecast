@@ -134,6 +134,10 @@ export async function handleMcp(request: Request, env: WorkerEnv): Promise<Respo
   }
 
   if (request.method === 'GET') {
+    // MCP クライアントは接続時に GET で通知の受信口を探す。持っていないので 405 で答える（仕様どおり）
+    if (request.headers.get('accept')?.includes('text/event-stream')) {
+      return jsonResponse({ error: 'この接続先はサーバーからの通知を送りません' }, 405);
+    }
     const snapshot = await loadSnapshot(request, env);
     return jsonResponse({
       name: 'mirairadar-webmcp',
@@ -148,13 +152,30 @@ export async function handleMcp(request: Request, env: WorkerEnv): Promise<Respo
   }
 
   // POST: MCP JSON-RPC 2.0
-  let body: { method?: string; params?: { name?: string; arguments?: Record<string, unknown> }; id?: unknown };
+  let body: { method?: string; params?: { name?: string; protocolVersion?: string; arguments?: Record<string, unknown> }; id?: unknown };
   try {
     body = (await request.json()) as typeof body;
   } catch (err) {
     return rpcError(null, -32700, `Parse error: ${err instanceof Error ? err.message : 'invalid JSON'}`);
   }
   const { method, params, id } = body;
+
+  // 接続の最初のあいさつ。これに答えないと、MCP クライアントはツールを使えない
+  if (method === 'initialize') {
+    return jsonResponse({
+      jsonrpc: '2.0',
+      id: id ?? 1,
+      result: {
+        protocolVersion: params?.protocolVersion ?? '2025-06-18',
+        capabilities: { tools: {} },
+        serverInfo: { name: 'mirairadar', version: '2.0.0' },
+        instructions: DISCLAIMER,
+      },
+    });
+  }
+  // id の無いメッセージは通知なので、受け取ったことだけを返す
+  if (method?.startsWith('notifications/')) return new Response(null, { status: 202, headers: CORS_HEADERS });
+  if (method === 'ping') return jsonResponse({ jsonrpc: '2.0', id: id ?? 1, result: {} });
 
   if (method === 'tools/list') {
     return jsonResponse({ jsonrpc: '2.0', id: id ?? 1, result: { tools: MCP_TOOLS } });

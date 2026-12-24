@@ -189,7 +189,7 @@ report("デッドコンポーネント排除", deadFiles.length === 0,
   deadFiles.length === 0 ? "未使用コンポーネントなし" : `残存: ${deadFiles.join(", ")}`);
 
 // 8. CSS Sticky の健全性検査
-const cssContent = fs.readFileSync(path.join(ROOT, "src/index.css"), "utf-8");
+const cssContent = ["src/index.css", "src/styles/site.css"].map(f => fs.readFileSync(path.join(ROOT, f), "utf-8")).join("\n");
 let stickyFails = [];
 const rootBlockRegex = /(?:html|body|#root)[^{]*\{[^}]*overflow-x:\s*hidden/gi;
 if (rootBlockRegex.test(cssContent)) {
@@ -206,7 +206,7 @@ const distAssets = fs.existsSync(path.join(ROOT, "dist/assets"))
 if (distAssets.length > 0) {
   // ぼかしを使う共通部品はモーダルの背景。CSS は分割されるので全部つなげて見る
   const distCss = distAssets.map(f => fs.readFileSync(path.join(ROOT, "dist/assets", f), "utf-8")).join("\n");
-  const ruleMatch = distCss.match(/\.modal-backdrop,\.modal-overlay\{[^}]*\}/);
+  const ruleMatch = distCss.match(/\.modal-backdrop\{[^}]*\}/);
   const rule = ruleMatch ? ruleMatch[0] : "";
   if (!rule || !/[^-]backdrop-filter:\s*blur/.test(rule)) {
     backdropFails.push("dist CSS の .modal-backdrop ルール内に無印 backdrop-filter:blur が出力されていません");
@@ -894,7 +894,7 @@ async function checkDbAndPhase0() {
   // 静的HTMLだけを見る検査では検出できないので、ソース側で2点を強制する。
   let canonFails = [];
   {
-    const PAGE_ROUTES = ["/", "/forecast", "/profile", "/rankings", "/ai-connector", "/developers", "/letter-to-mike", "/guide/polymarket-japan", "/track-record", "/embed-guide", "/creators", "/challenge-2027"];
+    const PAGE_ROUTES = ["/", "/forecast", "/profile", "/rankings", "/ai-connector", "/developers", "/letter-to-mike", "/guide/polymarket-japan", "/track-record", "/embed-guide", "/creators", "/about", "/challenge-2027"];
     // 複数ルートを1コンポーネントが担当する場合、canonical は実パスから決めなければならない
     // （AiConnectorPage と DevelopersPage は分離されたため、ForecastHubPage のみ複数ルート担当）
     const MULTI_ROUTE_COMPONENTS = ["ForecastHubPage.tsx"];

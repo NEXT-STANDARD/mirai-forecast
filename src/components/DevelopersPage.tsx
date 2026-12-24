@@ -1,44 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  ArrowLeft, 
-  Code2, 
-  Terminal, 
-  Copy, 
-  Check, 
-  ShieldCheck, 
-  Cpu, 
-  Layers, 
-  FileCode2, 
-  Sparkles,
-  Database
-} from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 import { applySeoMetadata } from '../utils/seoHelper';
+import { navClick } from '../utils/navClick';
+import { CopyButton } from './CopyButton';
 
-interface DevelopersPageProps {
-  onBack: () => void;
-  onOpenAiConnector?: () => void;
-}
-
-export const DevelopersPage: React.FC<DevelopersPageProps> = ({ onBack, onOpenAiConnector }) => {
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [codeLang, setCodeLang] = useState<'curl' | 'typescript' | 'python'>('curl');
-
-  useEffect(() => {
-    applySeoMetadata({
-      title: '開発者向けオープンAPI ＆ WebMCP仕様書 ｜ 未来レーダー',
-      description: '未来レーダーの予測市場データREST/JSON APIドキュメント。Polymarket世界オッズと日本世論スプレッドのオープン取得仕様、TypeScript型定義、コード例。',
-      canonicalUrl: 'https://mirairadar.com/developers',
-      ogType: 'article'
-    });
-  }, []);
-
-  const copyToClipboard = (text: string, key: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedKey(key);
-    setTimeout(() => setCopiedKey(null), 2000);
-  };
-
-  const curlCode = `# 全掲載銘柄の世論スプレッド・オッズ一覧を取得
+const CURL = `# 全掲載銘柄の世論スプレッド・オッズ一覧を取得
 curl -s -X GET "https://mirairadar.com/api/mcp" \\
   -H "Accept: application/json"
 
@@ -57,7 +22,7 @@ curl -s -X POST "https://mirairadar.com/api/mcp" \\
     "id": 1
   }'`;
 
-  const tsCode = `// TypeScript / Node.js でのデータ取得例
+const TYPESCRIPT = `// TypeScript / Node.js でのデータ取得例
 interface SnapshotEvent {
   id: string;
   slug: string;
@@ -85,7 +50,7 @@ fetchMiraiMarkets().then(events => {
   console.log('最大世論乖離:', topGaps[0]);
 });`;
 
-  const pythonCode = `import requests
+const PYTHON = `import requests
 
 # 1. 未来レーダーのオープンJSONスナップショットを取得
 url = "https://mirairadar.com/data/mcp_snapshot.json"
@@ -104,263 +69,94 @@ for i, ev in enumerate(sorted_gaps[:3], 1):
     print(f"    世界確率: {ev['world']['probYes']}% vs 日本世論: {ev['japan']['probYes']}% (乖離: {ev['gapPct']}pt)")
     print(f"    URL: {ev['url']}")`;
 
+const SAMPLES = { cURL: CURL, TypeScript: TYPESCRIPT, Python: PYTHON };
+type Language = keyof typeof SAMPLES;
+
+const ENDPOINTS = [
+  {
+    method: 'GET',
+    url: 'https://mirairadar.com/data/mcp_snapshot.json',
+    note: '掲載中のすべての問いの、世界の予想、日本の予想、その差をまとめたJSON。',
+  },
+  {
+    method: 'POST / GET',
+    url: 'https://mirairadar.com/api/mcp',
+    note: 'JSON-RPC 2.0 / WebMCP に沿った対話型のAPI。Claude Desktop や Cursor、自作のAIエージェントから呼び出せます。',
+  },
+];
+
+const FIELDS = [
+  ['id', 'string', '問いの識別子'],
+  ['slug', 'string', 'URLに使う名前（/market/{slug}）'],
+  ['titleJa', 'string', '問いの日本語の題名'],
+  ['world.probYes', 'number | null', 'Polymarket の確率（0〜100）'],
+  ['japan.probYes', 'number | null', '日本の投票で YES と答えた割合（n<3 のときは null）'],
+  ['gapPct', 'number | null', '世界と日本の差の絶対値（|world - japan|）'],
+];
+
+export const DevelopersPage: React.FC<{ onOpenAiConnector: () => void }> = ({ onOpenAiConnector }) => {
+  const [language, setLanguage] = useState<Language>('cURL');
+
+  useEffect(() => {
+    applySeoMetadata({
+      title: '開発者向けオープンAPI ＆ WebMCP仕様書 ｜ 未来レーダー',
+      description: '未来レーダーの予測市場データREST/JSON APIドキュメント。Polymarket世界オッズと日本世論スプレッドのオープン取得仕様、TypeScript型定義、コード例。',
+      canonicalUrl: 'https://mirairadar.com/developers',
+      ogType: 'article',
+    });
+  }, []);
+
   return (
-    <div className="developers-page animate-fade-in text-slate-200 py-2">
-      {/* ナビゲーションバー */}
-      <div className="flex items-center justify-between gap-4 mb-8 pb-4 border-b border-cyan-900/40">
-        <a 
-          href="/"
-          onClick={(e) => {
-            e.preventDefault();
-            onBack();
-          }}
-          className="flex items-center gap-2 text-xs font-mono text-cyan-400 hover:text-cyan-200 bg-cyan-950/40 hover:bg-cyan-900/60 px-3.5 py-2 rounded-lg border border-cyan-800/50 transition no-underline cursor-pointer"
-        >
-          <ArrowLeft size={14} />
-          <span>トップ・マーケット一覧へ戻る</span>
-        </a>
+    <>
+      <header className="page-head ink">
+        <h1>予想のデータを、<br />どうぞ。</h1>
+        <p>世界の予想（Polymarket）と日本のみんなの予想を、JSONで取得できます。登録もAPIキーも要りません。</p>
+      </header>
 
-        {onOpenAiConnector && (
-          <button
-            onClick={onOpenAiConnector}
-            className="flex items-center gap-1.5 text-xs font-mono text-amber-300 hover:text-amber-200 bg-amber-950/40 hover:bg-amber-900/60 px-3.5 py-2 rounded-lg border border-amber-800/50 transition cursor-pointer"
-          >
-            <Sparkles size={13} />
-            <span>AIプロンプト活用ガイド（/ai-connector）↗</span>
-          </button>
-        )}
-      </div>
+      <section className="band">
+        <h2>取得先</h2>
+        <ul className="endpoints">
+          {ENDPOINTS.map(({ method, url, note }) => (
+            <li key={url}>
+              <div><p><b>{method}</b> <code>{url}</code></p><p>{note}</p></div>
+              <CopyButton text={url}>URLをコピー</CopyButton>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-      {/* ヒーローセクション */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#0b1320] via-[#0d1829] to-[#0b1320] border border-cyan-900/60 p-6 sm:p-10 mb-8 shadow-2xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20"></div>
-        <div className="relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/80 border border-cyan-800/80 text-cyan-400 text-xs font-mono font-semibold tracking-wider uppercase mb-4">
-            <Cpu size={14} className="text-cyan-400" />
-            DEVELOPER API & OPEN DATA
-          </div>
-          <h1 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight leading-tight mb-4">
-            未来レーダー 開発者向けオープンAPI仕様
-          </h1>
-          <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-4xl">
-            世界のスマートマネー（Polymarket）と日本の生活者世論をリアルタイムに集約したオープンデータ基盤。認証不要のREST / JSONエンドポイントおよびWebMCPプロトコルにより、あなたのアプリケーションや分析パイプラインへ自由に組み込めます。
-          </p>
+      <section className="band yellow">
+        <h2>コードの例</h2>
+        <div className="kinds" role="group" aria-label="言語">
+          {(Object.keys(SAMPLES) as Language[]).map(name => (
+            <button key={name} aria-pressed={language === name} onClick={() => setLanguage(name)}>{name}</button>
+          ))}
         </div>
-      </div>
+        <pre className="code" tabIndex={0}>{SAMPLES[language]}</pre>
+        <div className="actions"><CopyButton className="pill" text={SAMPLES[language]}>コードをコピー</CopyButton></div>
+      </section>
 
-      {/* 3大仕様ハイライトカード */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        <div className="p-5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
-          <div className="flex items-center gap-2 text-cyan-400 font-mono text-xs font-bold">
-            <Terminal size={16} />
-            <span>完全認証不要（API KEY FREE）</span>
-          </div>
-          <p className="text-xs text-slate-300 leading-relaxed">
-            パブリック・インテリジェンスの理念に基づき、個人開発やリサーチ用途ではAPIキーの登録不要で今すぐGETリクエスト可能です。
-          </p>
+      <section className="band">
+        <h2>データの中身</h2>
+        <div className="table" tabIndex={0} role="region" aria-label="データの項目">
+          <table>
+            <thead><tr><th>項目</th><th>型</th><th>説明</th></tr></thead>
+            <tbody>
+              {FIELDS.map(([name, type, note]) => <tr key={name}><td><code>{name}</code></td><td><code>{type}</code></td><td>{note}</td></tr>)}
+            </tbody>
+          </table>
         </div>
+      </section>
 
-        <div className="p-5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
-          <div className="flex items-center gap-2 text-emerald-400 font-mono text-xs font-bold">
-            <ShieldCheck size={16} />
-            <span>超高速エッジ配信 (&lt;50ms)</span>
-          </div>
-          <p className="text-xs text-slate-300 leading-relaxed">
-            Cloudflare Workers & グローバルエッジキャッシュ（300秒TTL）により、世界中どこからでも低レイテンシーで応答します。
-          </p>
+      <section className="band sky">
+        <h2>数字の約束</h2>
+        <div className="columns three">
+          <div><h3>無いものは無いと返す</h3><p>日本の投票が3票未満の問いは確率を出さず「集計中」とします。世界の予想が無い問いに、50%のような仮の値は入れません。</p></div>
+          <div><h3>キーは要らない</h3><p>個人の開発や調査では、登録なしですぐにGETできます。</p></div>
+          <div><h3>近くから届く</h3><p>Cloudflare の配信網から返します。同じデータは300秒のあいだ使い回されます。</p></div>
         </div>
-
-        <div className="p-5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2">
-          <div className="flex items-center gap-2 text-amber-400 font-mono text-xs font-bold">
-            <Layers size={16} />
-            <span>厳格なオッズ品質保証</span>
-          </div>
-          <p className="text-xs text-slate-300 leading-relaxed">
-            日本世論が3票未満の銘柄には確率値を捏造せず「集計中」とし、世界オッズの無い銘柄に50%既定値を入れない厳格な統計規律を担保。
-          </p>
-        </div>
-      </div>
-
-      {/* API仕様とコード例 */}
-      <div className="space-y-8">
-        {/* エンドポイント一覧 */}
-        <section className="bg-[#0b1320] border border-cyan-900/60 rounded-2xl p-6 sm:p-8 shadow-xl space-y-4">
-          <div className="flex items-center gap-2 text-cyan-400">
-            <Database size={20} />
-            <h2 className="text-lg sm:text-xl font-bold text-white">エンドポイント一覧</h2>
-          </div>
-
-          <div className="space-y-3 pt-2">
-            <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between flex-wrap gap-3">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-950 text-emerald-300 border border-emerald-500/30">
-                    GET
-                  </span>
-                  <code className="text-xs font-mono text-cyan-300 font-bold">
-                    https://mirairadar.com/data/mcp_snapshot.json
-                  </code>
-                </div>
-                <p className="text-xs text-slate-400">
-                  現在掲載中の全未来予測銘柄、世界オッズ、日本世論支持率、世論スプレッドの一括JSONスナップショット。
-                </p>
-              </div>
-              <button
-                onClick={() => copyToClipboard('https://mirairadar.com/data/mcp_snapshot.json', 'url1')}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-mono flex items-center gap-1.5 transition cursor-pointer"
-              >
-                {copiedKey === 'url1' ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
-                <span>{copiedKey === 'url1' ? 'コピー完了' : 'URLコピー'}</span>
-              </button>
-            </div>
-
-            <div className="p-4 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between flex-wrap gap-3">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-950 text-blue-300 border border-blue-500/30">
-                    POST / GET
-                  </span>
-                  <code className="text-xs font-mono text-cyan-300 font-bold">
-                    https://mirairadar.com/api/mcp
-                  </code>
-                </div>
-                <p className="text-xs text-slate-400">
-                  JSON-RPC 2.0 / WebMCP準拠の対話型API。Claude DesktopやCursor、カスタムAIエージェントからの関数呼び出しに対応。
-                </p>
-              </div>
-              <button
-                onClick={() => copyToClipboard('https://mirairadar.com/api/mcp', 'url2')}
-                className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 font-mono flex items-center gap-1.5 transition cursor-pointer"
-              >
-                {copiedKey === 'url2' ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
-                <span>{copiedKey === 'url2' ? 'コピー完了' : 'URLコピー'}</span>
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* コードサンプル（タブ切り替え） */}
-        <section className="bg-[#0b1320] border border-cyan-900/60 rounded-2xl p-6 sm:p-8 shadow-xl space-y-4">
-          <div className="flex items-center justify-between flex-wrap gap-3">
-            <div className="flex items-center gap-2 text-cyan-400">
-              <FileCode2 size={20} />
-              <h2 className="text-lg sm:text-xl font-bold text-white">実装コードサンプル</h2>
-            </div>
-
-            <div className="flex items-center gap-1 p-1 rounded-lg bg-slate-950 border border-slate-800">
-              <button
-                onClick={() => setCodeLang('curl')}
-                className={`px-3 py-1 rounded text-xs font-mono font-bold transition cursor-pointer ${
-                  codeLang === 'curl' ? 'bg-cyan-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                cURL
-              </button>
-              <button
-                onClick={() => setCodeLang('typescript')}
-                className={`px-3 py-1 rounded text-xs font-mono font-bold transition cursor-pointer ${
-                  codeLang === 'typescript' ? 'bg-cyan-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                TypeScript
-              </button>
-              <button
-                onClick={() => setCodeLang('python')}
-                className={`px-3 py-1 rounded text-xs font-mono font-bold transition cursor-pointer ${
-                  codeLang === 'python' ? 'bg-cyan-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Python
-              </button>
-            </div>
-          </div>
-
-          <div className="relative">
-            <button
-              onClick={() => {
-                const text = codeLang === 'curl' ? curlCode : codeLang === 'typescript' ? tsCode : pythonCode;
-                copyToClipboard(text, 'code');
-              }}
-              className="absolute top-3 right-3 px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-xs text-slate-300 font-mono flex items-center gap-1.5 transition shadow cursor-pointer z-10"
-            >
-              {copiedKey === 'code' ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
-              <span>{copiedKey === 'code' ? 'コピー完了' : 'コードをコピー'}</span>
-            </button>
-            <pre className="p-4 rounded-xl bg-slate-950 border border-slate-800/80 font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed pt-10">
-              {codeLang === 'curl' && curlCode}
-              {codeLang === 'typescript' && tsCode}
-              {codeLang === 'python' && pythonCode}
-            </pre>
-          </div>
-        </section>
-
-        {/* データスキーマ定義 */}
-        <section className="bg-[#0b1320] border border-cyan-900/60 rounded-2xl p-6 sm:p-8 shadow-xl space-y-4">
-          <div className="flex items-center gap-2 text-cyan-400">
-            <Code2 size={20} />
-            <h2 className="text-lg sm:text-xl font-bold text-white">データ構造（TypeScript 定義）</h2>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-800 text-slate-400 font-mono">
-                  <th className="py-2.5 px-3">フィールド</th>
-                  <th className="py-2.5 px-3">型</th>
-                  <th className="py-2.5 px-3">説明</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60 font-mono">
-                <tr>
-                  <td className="py-2.5 px-3 text-cyan-300">id</td>
-                  <td className="py-2.5 px-3 text-amber-300">string</td>
-                  <td className="py-2.5 px-3 text-slate-300 font-sans">銘柄の一意な識別子</td>
-                </tr>
-                <tr>
-                  <td className="py-2.5 px-3 text-cyan-300">slug</td>
-                  <td className="py-2.5 px-3 text-amber-300">string</td>
-                  <td className="py-2.5 px-3 text-slate-300 font-sans">URLスラッグ（/market/{'{slug}'}）</td>
-                </tr>
-                <tr>
-                  <td className="py-2.5 px-3 text-cyan-300">titleJa</td>
-                  <td className="py-2.5 px-3 text-amber-300">string</td>
-                  <td className="py-2.5 px-3 text-slate-300 font-sans">予測テーマの日本語タイトル</td>
-                </tr>
-                <tr>
-                  <td className="py-2.5 px-3 text-cyan-300">world.probYes</td>
-                  <td className="py-2.5 px-3 text-amber-300">number | null</td>
-                  <td className="py-2.5 px-3 text-slate-300 font-sans">Polymarket世界スマートマネーのYES確率 (0〜100)</td>
-                </tr>
-                <tr>
-                  <td className="py-2.5 px-3 text-cyan-300">japan.probYes</td>
-                  <td className="py-2.5 px-3 text-amber-300">number | null</td>
-                  <td className="py-2.5 px-3 text-slate-300 font-sans">日本生活者のリアルタイムYES支持率（n&lt;3の場合はnull）</td>
-                </tr>
-                <tr>
-                  <td className="py-2.5 px-3 text-cyan-300">gapPct</td>
-                  <td className="py-2.5 px-3 text-amber-300">number | null</td>
-                  <td className="py-2.5 px-3 text-slate-300 font-sans">世界オッズと日本世論の乖離絶対値 (|world - japan|)</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </div>
-
-      {/* フッター戻るボタン */}
-      <div className="mt-12 text-center">
-        <a 
-          href="/"
-          onClick={(e) => {
-            e.preventDefault();
-            onBack();
-          }}
-          className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-400 hover:text-cyan-300 transition-colors bg-slate-900/80 hover:bg-slate-800 border border-cyan-800/60 px-6 py-3 rounded-xl no-underline cursor-pointer shadow-lg"
-        >
-          <ArrowLeft size={16} />
-          <span>未来レーダー トップへ戻る</span>
-        </a>
-      </div>
-    </div>
+        <div className="actions"><a className="pill" href="/ai-connector" onClick={navClick(onOpenAiConnector)}>AIとつなぐ方法を見る</a></div>
+      </section>
+    </>
   );
 };

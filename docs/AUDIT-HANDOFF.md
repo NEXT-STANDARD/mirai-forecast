@@ -14,13 +14,16 @@ B トラックレコード・C 埋め込み配布・D MCP（P0-6根因解消）�
 
 ## 0-B. デザイン刷新（2026-12-25〜）
 
-黄色の地に大見出しと自作の絵、という見た目へ段階的に移している。第1段階はトップ、`/challenge-2027`、共通のヘッダーとフッター、予想カード、共有画像。
+黄色の地に大見出しと自作の絵、という見た目に全ページと小窓を移した。例外は、他サイトに貼られる埋め込み（`/embed/*`）と手元の管理画面だけ。
 
-- 新しいスタイルは `src/styles/site.css` に書く。`.site-new` が移行済みのページ、`.site-old` が移行前（`src/index.css` のまま）。どちらになるかは `App.tsx` の `isNewLook` が決める。JSが動く前の地の色は `prerender_markets.mjs` の `staticBody` で同じページを指定している。
+- スタイルは `src/styles/site.css`。`src/index.css` は `EmbedWidgetPage` と `AdminConsolePage` だけが読み込む（使われない規則を消して1万1千行から約2,400行にした）。埋め込みの見た目は、変更前後の画面が1画素も違わないことを7通りで確かめた。
 - 10問の絵の唯一の正は `src/content/challengeArt.json`。画面と予想カードが同じものを使う。
 - 共有画像とアイコンは `node scripts/generate_main_ogp.mjs` で作る。元は `scripts/ogp/*.svg`（文字は輪郭の図形）。
-- トップから外した部品（`TradingTerminal`、`LiveTape`、`WatchlistTable`、`FeaturedHeroSection`、`SpreadRankingSection`、`MobileStickyVoteBar`、`EventModal`）のファイルと旧ヘッダーのCSSは、残りのページを移す第3段階でまとめて消す。
-- 自己検証の6（分類の切り替え）、9（ぼかしの出力）、18（ヘッダー）、34（h1）は、見る場所を新しい部品に移した。見る内容は残している。
+- 小窓は `Modal.tsx`（`<dialog>`）に、画面の行き先は `App.tsx` の `renderPage()` にまとめた。
+- 旧グラフは、価格の記録を取れないときに架空の線を描いていた。いまは取れなかったと書く。データの書き出しも、票や確率が無いときに50を入れるのをやめ、空にした。
+- **MCP**: `/api/mcp` は接続の最初のあいさつ（`initialize`）に答えず、案内していた `npx @mirairadar/mcp-server` は npm に存在しなかった。あいさつに答えるようにし、案内をURLでの接続に変えた。公式SDKのクライアントで、手元で3つのツールの呼び出しまで確認。
+- 自己検証は、9（旧クラス名の `.modal-overlay` を消したので対象は `.modal-backdrop` だけ）、8（`site.css` も見る）、24（`/about` を追加）を直した。
+- 残り: ikesai.com への申請（送る前に本人へ内容を見せる）。
 
 ## 0-A. 2027年予想チャレンジ（2026-12-24）
 

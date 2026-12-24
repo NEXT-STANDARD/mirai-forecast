@@ -1,3 +1,4 @@
+import '../index.css';
 import React, { useState, useEffect } from 'react';
 import type { MarketItem } from '../types';
 import { Globe2, ExternalLink, ArrowRight } from 'lucide-react';
