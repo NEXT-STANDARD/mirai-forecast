@@ -29,9 +29,12 @@ const AboutPage = lazy(() => import('./components/AboutPage').then(m => ({ defau
 const TrackRecordPage = lazy(() => import('./components/TrackRecordPage').then(m => ({ default: m.TrackRecordPage })));
 const EmbedGuidePage = lazy(() => import('./components/EmbedGuidePage').then(m => ({ default: m.EmbedGuidePage })));
 const CreatorsPage = lazy(() => import('./components/CreatorsPage').then(m => ({ default: m.CreatorsPage })));
+const ChallengePage = lazy(() => import('./components/ChallengePage').then(m => ({ default: m.ChallengePage })));
 import { INITIAL_EVENTS } from './data/initialEvents';
 import { fetchLivePolymarketMarkets, syncVotesFromSupabase } from './services/polymarketService';
-import { submitVoteToSupabase } from './services/supabaseClient';
+import { submitVote, type VoteOutcome } from './services/supabaseClient';
+import { CHALLENGE } from './services/challengeService';
+import { ChallengeBanner } from './components/ChallengeBanner';
 import { cyberSound } from './utils/cyberSound';
 import type { MarketItem, CategoryType, StreakData } from './types';
 
@@ -60,6 +63,22 @@ export function App() {
   const [isTermsOpen, setIsTermsOpen] = useState(false);
   const [termsTab, setTermsTab] = useState<'terms' | 'privacy'>('terms');
   
+  // 🎍 予想チャレンジ。開いているかは state に持たず、描画のたびに URL から決める。
+  //   他ページを開く処理は必ず pushState するので、各 handleOpen* に「閉じる」を足す必要がない
+  const isChallengeOpen = typeof window !== 'undefined'
+    && (window.location.pathname.replace(/\/+$/, '') || '/') === CHALLENGE.path;
+  const [, rerenderOnNavigation] = useState(0);
+  useEffect(() => {
+    const onPopState = () => rerenderOnNavigation(n => n + 1);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+  const handleOpenChallenge = () => {
+    window.history.pushState({}, '', CHALLENGE.path);
+    rerenderOnNavigation(n => n + 1);
+    window.scrollTo({ top: 0 });
+  };
+
   // 初回オンボーディング表示判定
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(() => {
     try {
@@ -700,7 +719,7 @@ export function App() {
   const totalMarketsCount = listedEvents.length;
   const totalJapanVotes = listedEvents.reduce((sum, item) => sum + item.japanVotes.total, 0);
 
-  const handleVote = (eventId: string, choice: 'YES' | 'NO') => {
+  const handleVote = (eventId: string, choice: 'YES' | 'NO'): Promise<VoteOutcome> => {
     // N-54: 1銘柄につき1票。
     //   japan_vote_logs には利用者を識別する列が無く、重複を後から取り除けない。
     //   ボタン側には disabled が無いため、連打・YES→NO の切替がそのまま
@@ -709,7 +728,7 @@ export function App() {
     //   唯一の絞り込み点であるここで止める。
     //   state だけで判定すると、同一レンダー内の連打は両方とも
     //   古い userVotes を見て通り抜ける。ref で同期的に塞ぐ。
-    if (userVotes[eventId] || votedGuardRef.current[eventId]) return;
+    if (userVotes[eventId] || votedGuardRef.current[eventId]) return Promise.resolve('duplicate');
     votedGuardRef.current[eventId] = true;
 
     // 🔊 サイバーパンク電子音 ＆ 触覚フィードバック
@@ -778,7 +797,7 @@ export function App() {
     }));
 
     // Supabaseへ非同期送信
-    submitVoteToSupabase(eventId, choice);
+    return submitVote(eventId, choice);
   };
 
   // 投票した銘柄のうち結果確定している件数
@@ -793,7 +812,8 @@ export function App() {
     <div className="min-h-screen bg-primary pb-36 md:pb-12">
       <Header
         selectedCategory={selectedCategory}
-        onSelectCategory={setSelectedCategory}
+        // チャレンジ中は一覧が無く、押しても何も起きないので絞り込みを出さない
+        onSelectCategory={isChallengeOpen ? undefined : setSelectedCategory}
         onRefresh={loadMarketData}
         isRefreshing={isRefreshing}
         totalVolume={totalVolume}
@@ -813,7 +833,13 @@ export function App() {
         resolvedNotificationsCount={resolvedNotificationsCount}
       />
 
-      {isAdminOpen && isLocalhost ? (
+      {isChallengeOpen ? (
+        <Suspense fallback={<div className="container main-content py-16 text-center text-cyan-400 text-xs">読み込み中…</div>}>
+          <main className="container main-content">
+            <ChallengePage userVotes={userVotes} onVote={handleVote} onBack={handleGoHome} />
+          </main>
+        </Suspense>
+      ) : isAdminOpen && isLocalhost ? (
         <Suspense fallback={<div className="container main-content py-16 text-center text-cyan-400 font-mono text-xs">⚡ LOADING MISSION CONTROL...</div>}>
           <main className="container main-content">
             <AdminConsolePage
@@ -931,6 +957,8 @@ export function App() {
               未来レーダー ｜ 世界の集合知（Polymarket）と日本の世論を並べて見る
             </h1>
 
+            <ChallengeBanner userVotes={userVotes} onOpen={handleOpenChallenge} />
+
             {/* 証券会社風 プロトレーディングターミナル */}
             <TradingTerminal
               events={filteredEvents}
@@ -1034,7 +1062,7 @@ export function App() {
 
       {/* 🌟 初見オンボーディング・クイックガイドモーダル */}
       <OnboardingModal
-        isOpen={isOnboardingOpen}
+        isOpen={isOnboardingOpen && !isChallengeOpen}
         onClose={() => setIsOnboardingOpen(false)}
         onStartPredicting={() => {
           setIsOnboardingOpen(false);
@@ -1070,7 +1098,7 @@ export function App() {
       />
 
       {/* 📱 PWA インストール ＆ WebPush 的中通知バナー */}
-      <PwaInstallBanner />
+      {!isChallengeOpen && <PwaInstallBanner />}
 
       {/* ローカル開発用/管理者用 司令室アクセスボタン (開発環境またはキーボードショートカットで表示) */}
       {import.meta.env.DEV && !isAdminOpen && (

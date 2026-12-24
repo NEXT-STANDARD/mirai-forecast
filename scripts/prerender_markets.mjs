@@ -36,6 +36,7 @@ if (!fs.existsSync(templatePath)) {
 }
 
 const baseHtml = fs.readFileSync(templatePath, 'utf-8');
+const challenge = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/content/challenge2027.json'), 'utf-8'));
 
 // 環境変数読み込み
 const env = {};
@@ -72,6 +73,7 @@ function escapeHtml(str) {
 // ==============================================================================
 const SITE_NAV = [
   ['/', 'トップ（全銘柄の一覧）'],
+  ['/challenge-2027', '2027年予想チャレンジ（10問）'],
   ['/forecast', '予測ハブ'],
   ['/rankings', '的中ランキング'],
   ['/guide/polymarket-japan', 'Polymarketとは（解説記事）'],
@@ -662,6 +664,15 @@ async function prerenderAll() {
       ]
     },
     {
+      dir: challenge.path,
+      h1: '2027年予想チャレンジ',
+      title: '2027年予想チャレンジ：10問でつくる、わたしの予想カード ｜ 未来レーダー',
+      description: '大谷翔平のMVP、日経平均、猛暑、首相。2027年に起きることを10問、YESかNOで予想すると自分の予想カードができます。無料・登録不要。結果は年末に答え合わせ。',
+      canonical: `${SITE_URL}/${challenge.path}`,
+      ogImage: `${SITE_URL}/ogp-challenge-2027.png`,
+      facts: challenge.questions.map((q, i) => [`第${i + 1}問　${q.question}`, `${q.criterion}（判定：${q.source}）`]),
+    },
+    {
       dir: 'creators',
       h1: '公認インテリジェンス・クリエイター制度 ＆ 独自銘柄エコシステム',
       title: '公認クリエイター制度 ＆ 独自銘柄エコシステム ｜ 未来レーダー',
@@ -740,6 +751,15 @@ async function prerenderAll() {
     html = html.replace(/<meta name="twitter:title" content=".*?" \/>/i, `<meta name="twitter:title" content="${escapeHtml(page.title)}" />`);
     html = html.replace(/<meta name="twitter:description" content=".*?" \/>/i, `<meta name="twitter:description" content="${escapeHtml(page.description)}" />`);
     html = html.replace(/<meta name="twitter:url" content=".*?" \/>/i, `<meta name="twitter:url" content="${page.canonical}" />`);
+
+    if (page.ogImage) {
+      for (const [attr, key] of [['property', 'og:image'], ['property', 'og:image:secure_url'], ['name', 'twitter:image']]) {
+        html = html.replace(new RegExp(`<meta ${attr}="${key}" content=".*?" />`, 'i'), `<meta ${attr}="${key}" content="${page.ogImage}" />`);
+      }
+      for (const [attr, key] of [['property', 'og:image:alt'], ['name', 'twitter:image:alt']]) {
+        html = html.replace(new RegExp(`<meta ${attr}="${key}" content=".*?" />`, 'i'), `<meta ${attr}="${key}" content="${escapeHtml(page.h1)}" />`);
+      }
+    }
 
     if (page.jsonLd) {
       const jsonLdScript = `<script type="application/ld+json">\n    ${JSON.stringify(page.jsonLd, null, 2)}\n    </script>`;
