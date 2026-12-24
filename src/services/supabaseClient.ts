@@ -134,7 +134,8 @@ export async function submitVote(eventId: string, choice: 'YES' | 'NO'): Promise
     event_id: eventId,
     choice,
     device_type: window.innerWidth < 768 ? 'MOBILE' : 'DESKTOP',
-    referrer: document.referrer || 'direct',
+    // 列は VARCHAR(64)（scripts/schema.sql）。長いURLから来た人の票が、保存時に弾かれないよう切る
+    referrer: (document.referrer || 'direct').slice(0, 64),
   };
 
   try {
