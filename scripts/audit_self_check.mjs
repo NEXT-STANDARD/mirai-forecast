@@ -165,14 +165,17 @@ report("全コンポーネント走査 キーボード a11y (tabIndex / onKeyDow
 let navFails = [];
 const headerContent = fs.readFileSync(path.join(COMPONENTS_DIR, "Header.tsx"), "utf-8");
 const gridContent = fs.readFileSync(path.join(COMPONENTS_DIR, "AllMarketsGrid.tsx"), "utf-8");
-if (!headerContent.includes("category-nav-slim") || !headerContent.includes("UNIFIED_CATEGORIES.map")) {
-  navFails.push("Header.tsx: 初期表示トップのカテゴリナビゲーションが欠落しています");
+// 2026-12 の刷新で、分類の切り替えは問いの一覧のすぐ上（AllMarketsGrid）に移した。1か所だけにある決まりは同じ
+if (!/className="kinds"/.test(gridContent) || !gridContent.includes("UNIFIED_CATEGORIES.map")) {
+  navFails.push("AllMarketsGrid.tsx: 問いの一覧に分類の切り替えがありません");
 }
-if (gridContent.includes("topic-pills-bar") || gridContent.includes("UNIFIED_CATEGORIES.map")) {
-  navFails.push("AllMarketsGrid.tsx: 重複するカテゴリーピルバーが残存しています");
+for (const file of componentFiles.filter(f => f !== "AllMarketsGrid.tsx")) {
+  if (fs.readFileSync(path.join(COMPONENTS_DIR, file), "utf-8").includes("UNIFIED_CATEGORIES.map")) {
+    navFails.push(`${file}: 分類の切り替えが重複しています`);
+  }
 }
-report("カテゴリナビ配置・単一性 (Header配置 & Grid重複排除)", navFails.length === 0,
-  navFails.length === 0 ? "ヘッダー初期表示(Y<60px)に集約 & 重複ピル完全排除" : navFails.join("; "));
+report("カテゴリナビ配置・単一性 (一覧に1か所だけ)", navFails.length === 0,
+  navFails.length === 0 ? "分類の切り替えは問いの一覧に1か所だけ" : navFails.join("; "));
 
 // 7. デッドコード検知
 let deadFiles = [];
@@ -201,15 +204,16 @@ const distAssets = fs.existsSync(path.join(ROOT, "dist/assets"))
   ? fs.readdirSync(path.join(ROOT, "dist/assets")).filter(f => f.endsWith(".css"))
   : [];
 if (distAssets.length > 0) {
-  const distCss = fs.readFileSync(path.join(ROOT, "dist/assets", distAssets[0]), "utf-8");
-  const ruleMatch = distCss.match(/\.header-container-slim\{[^}]*\}/);
+  // ぼかしを使う共通部品はモーダルの背景。CSS は分割されるので全部つなげて見る
+  const distCss = distAssets.map(f => fs.readFileSync(path.join(ROOT, "dist/assets", f), "utf-8")).join("\n");
+  const ruleMatch = distCss.match(/\.modal-backdrop,\.modal-overlay\{[^}]*\}/);
   const rule = ruleMatch ? ruleMatch[0] : "";
   if (!rule || !/[^-]backdrop-filter:\s*blur/.test(rule)) {
-    backdropFails.push("dist CSS の .header-container-slim ルール内に無印 backdrop-filter:blur が出力されていません");
+    backdropFails.push("dist CSS の .modal-backdrop ルール内に無印 backdrop-filter:blur が出力されていません");
   }
 }
 report("ビルド CSS Backdrop-Filter 保持検査 (NEW-9)", backdropFails.length === 0,
-  backdropFails.length === 0 ? "本番 CSS の .header-container-slim ルール内に無印 backdrop-filter の存在を確認" : backdropFails.join("; "));
+  backdropFails.length === 0 ? "本番 CSS の .modal-backdrop ルール内に無印 backdrop-filter の存在を確認" : backdropFails.join("; "));
 
 // 9.5 埋め込みウィジェットのスラッグ厳密照合検査 (N-18)
 const embedCode = fs.readFileSync(path.join(COMPONENTS_DIR, "EmbedWidgetPage.tsx"), "utf-8");
@@ -701,7 +705,7 @@ async function checkDbAndPhase0() {
   // 18. ヘッダー CSS 厳密基本セレクタ整合性 ＆ 1279px/440pxレスポンシブ ＆ Deploy Hook 連携 (N-21, N-22, N-27)
   // ==============================================================================
   let headerFails = [];
-  const cssPath = path.join(ROOT, "src/index.css");
+  const cssPath = path.join(ROOT, "src/styles/site.css");
   const rawCss = fs.readFileSync(cssPath, "utf-8");
   // コメントを除去して実ルールのみを抽出（コメントによる偽陽性を完全防止）
   const cleanCss = rawCss.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -709,44 +713,23 @@ async function checkDbAndPhase0() {
   // メディアクエリを除去したトップレベルCSS（基本ルールに存在することを検査：穴①を完全封鎖）
   const cleanCssWithoutMedia = cleanCss.replace(/@media[^{]*\{[\s\S]*?\n\}/g, "");
 
-  const requiredHeaderClasses = [
-    "header-container-slim",
-    "header-inner-slim",
-    "header-left-slim",
-    "header-right-slim",
-    "stats-badges-slim",
-    "stat-badge-item",
-    "stat-dot",
-    "btn-header-subtle",
-    "btn-header-amber",
-    "btn-header-forecast-slim",
-    "nav-container-slim",
-    "category-nav-slim"
-  ];
+  const requiredHeaderClasses = ["site-header", "site-logo", "site-nav", "site-nav-new", "site-menu-button"];
 
   for (const cls of requiredHeaderClasses) {
     // (?![\\w-]) を用いて -DISABLED 等の別名マッチ偽陽性を完全防止（穴②を完全封鎖）
     const selectorRegex = new RegExp(`(?:^|[\\r\\n,\\s])\\.${cls}(?![\\w-])[^{]*\\{`, "m");
     if (!selectorRegex.test(cleanCssWithoutMedia)) {
-      headerFails.push(`src/index.css の基本ルール（メディアクエリ外）にヘッダー必須クラス [.${cls}] の実セレクタ定義が存在しません`);
+      headerFails.push(`src/styles/site.css の基本ルール（メディアクエリ外）にヘッダー必須クラス [.${cls}] の実セレクタ定義が存在しません`);
     }
   }
 
-  // N-27: 1279px 以下の画面でヘッダー省略要素が畳まれるか検査 (769〜1279px はみ出し防止)
-  const media1279Match = cleanCss.match(/@media[^{]*max-width:\s*1279px[^{]*\{([\s\S]*?)\n\}/);
-  if (!media1279Match || !media1279Match[1].includes(".hide-on-mobile")) {
-    headerFails.push("src/index.css に @media (max-width: 1279px) の .hide-on-mobile 省略ルールが存在しません (N-27)");
-  }
-
-  // モバイルレスポンシブ (max-width: 440px) に -slim 系クラスが包含されているか検査 (N-22 再発防止)
-  const media440Match = cleanCss.match(/@media[^{]*max-width:\s*440px[^{]*\{([\s\S]*?)\n\}/);
-  if (!media440Match) {
-    headerFails.push("src/index.css に @media (max-width: 440px) のモバイルヘッダー最適化ルールが存在しません");
-  } else {
-    const mediaBlock = media440Match[1];
-    if (!mediaBlock.includes(".header-inner-slim") || !mediaBlock.includes(".header-left-slim") || !mediaBlock.includes(".header-right-slim")) {
-      headerFails.push("@media (max-width: 440px) 内に .header-inner-slim, .header-left-slim, .header-right-slim が網羅されていません");
-    }
+  // N-22 / N-27: 狭い画面ではナビを畳み、開くボタンを出す。片方だけだと、はみ出すか開けなくなる
+  const narrow = cleanCss.match(/@media[^{]*max-width:\s*(\d+)px[^{]*\{((?:(?!\n\})[\s\S])*\.site-nav(?![\w-])(?:(?!\n\})[\s\S])*)\n\}/);
+  if (!narrow || Number(narrow[1]) < 1024
+    || !/\.site-nav\s*\{[^}]*display:\s*none/.test(narrow[2])
+    || !/\.site-menu-button\s*\{[^}]*display:\s*grid/.test(narrow[2])
+    || !/\.site-nav\.is-open\s*\{[^}]*display:\s*(?!none)/.test(narrow[2])) {
+    headerFails.push("src/styles/site.css に、1024px 以下でナビを畳んでメニューボタンを出すルールがありません (N-22, N-27)");
   }
 
   // auto-bot.yml の Deploy Hook 連携
@@ -1357,7 +1340,7 @@ async function checkDbAndPhase0() {
   {
     const H1_BLOCK = /<h1\b[\s\S]*?<\/h1>/g;
     const PERSONAL = /\{[^}]*\b\w*(?:[Rr]ank|[Uu]serName|[Ss]treak|[Ll]evel)\w*/;
-    const pageFiles = [path.join(ROOT, "src/App.tsx")];
+    const pageFiles = [path.join(ROOT, "src/components/HomePage.tsx")];
     const compDir = path.join(ROOT, "src/components");
     if (fs.existsSync(compDir)) {
       for (const f of fs.readdirSync(compDir).filter(f => /Page\.tsx$/.test(f))) {

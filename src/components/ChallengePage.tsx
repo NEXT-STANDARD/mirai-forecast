@@ -1,12 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { applySeoMetadata } from '../utils/seoHelper';
 import { renderChallengeCard, cardToFile } from '../utils/challengeCard';
-import { submitVote, type VoteOutcome } from '../services/supabaseClient';
-import {
-  CHALLENGE, decodeAnswers, encodeAnswers, fetchOpenQuestionIds, fetchTallies, isEntryClosed,
-  type ChallengeQuestion, type Choice, type Tally,
-} from '../services/challengeService';
-import './challenge.css';
+import { useChallenge } from '../utils/useChallenge';
+import type { VoteOutcome } from '../services/supabaseClient';
+import { CHALLENGE, decodeAnswers, encodeAnswers, fetchTallies, type Choice, type Tally } from '../services/challengeService';
+import { CHALLENGE_ART, ChallengeArt, keepTogether } from './ChallengeArt';
 
 interface ChallengePageProps {
   userVotes: Record<string, Choice>;
@@ -14,54 +12,23 @@ interface ChallengePageProps {
   onBack: () => void;
 }
 
-// 送信に失敗した票。画面では投票済みになるので、再読み込みしても送り直せるように残す
-const UNSENT_KEY = 'mirairadar_challenge_unsent';
-const loadUnsent = (): Record<string, Choice> => {
-  try {
-    return JSON.parse(localStorage.getItem(UNSENT_KEY) || '{}') || {};
-  } catch {
-    return {};
-  }
-};
-
-const canAnswer = (item: ChallengeQuestion, openIds: Set<string>): boolean => {
-  const isExpired = Boolean(item.isExpired || (item.endDate && new Date(item.endDate).getTime() < Date.now()));
-  return !isExpired && openIds.has(item.id);
-};
-
 export const ChallengePage: React.FC<ChallengePageProps> = ({ userVotes, onVote, onBack }) => {
-  const [openIds, setOpenIds] = useState<Set<string> | null>(null);
-  const [loadFailed, setLoadFailed] = useState(false);
+  const challenge = useChallenge(userVotes, onVote);
+  const { answers, answeredCount, closed, ready, pending, unsent } = challenge;
   const [started, setStarted] = useState(false);
   const [skipped, setSkipped] = useState<string[]>([]);
   const [tallies, setTallies] = useState<Record<string, Tally>>({});
-  const [unsent, setUnsent] = useState<Record<string, Choice>>(loadUnsent);
-  const [pending, setPending] = useState(0);
-  const [resending, setResending] = useState(false);
+  const [card, setCard] = useState<{ url: string; file: File | null } | null>(null);
   const [notice, setNotice] = useState('');
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  const closed = isEntryClosed();
   const friend = useMemo(() => decodeAnswers(new URLSearchParams(window.location.search).get('a')), []);
-  const answers = useMemo(
-    () => Object.fromEntries(CHALLENGE.questions.flatMap(q => (userVotes[q.id] ? [[q.id, userVotes[q.id]]] : []))) as Record<string, Choice>,
-    [userVotes]
+  const open = CHALLENGE.questions.filter(q => challenge.isOpen(q));
+  const current = started ? open.find(q => !skipped.includes(q.id)) : undefined;
+  const hasMoreToAnswer = open.length > 0;
+  const showResult = answeredCount > 0 && !current && (
+    started || closed || answeredCount === CHALLENGE.questions.length || (ready && !hasMoreToAnswer)
   );
-  const answeredCount = Object.keys(answers).length;
-  const remaining = closed || !openIds
-    ? []
-    : CHALLENGE.questions.filter(q => !answers[q.id] && !skipped.includes(q.id) && canAnswer(q, openIds));
-  const current = started ? remaining[0] : undefined;
-  const hasMoreToAnswer = !closed && openIds !== null
-    && CHALLENGE.questions.some(q => !answers[q.id] && canAnswer(q, openIds));
-  const showResult = answeredCount > 0 && !current && (started || closed || (openIds !== null && !hasMoreToAnswer));
-
-  const loadQuestions = () => {
-    setLoadFailed(false);
-    fetchOpenQuestionIds()
-      .then(ids => (ids ? setOpenIds(ids) : setLoadFailed(true)))
-      .catch(() => setLoadFailed(true));
-  };
 
   useEffect(() => {
     applySeoMetadata({
@@ -71,14 +38,7 @@ export const ChallengePage: React.FC<ChallengePageProps> = ({ userVotes, onVote,
       ogImage: 'https://mirairadar.com/ogp-challenge-2027.png',
     });
     window.scrollTo({ top: 0 });
-    loadQuestions();
   }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(UNSENT_KEY, JSON.stringify(unsent));
-    } catch { /* 保存できない環境では、この画面を開いている間だけ送り直せる */ }
-  }, [unsent]);
 
   // 票が届き終わってから数える。途中で数えると自分の票が入らない
   useEffect(() => {
@@ -93,27 +53,16 @@ export const ChallengePage: React.FC<ChallengePageProps> = ({ userVotes, onVote,
     if (started) headingRef.current?.focus();
   }, [current?.id, started, showResult]);
 
-  const cardUrl = useMemo(
-    () => (showResult ? renderChallengeCard(answers).toDataURL('image/png') : ''),
-    [showResult, answers]
-  );
-
-  const answer = async (question: ChallengeQuestion, choice: Choice) => {
-    setPending(n => n + 1);
-    const outcome = await onVote(question.id, choice);
-    if (outcome === 'failed') setUnsent(prev => ({ ...prev, [question.id]: choice }));
-    setPending(n => n - 1);
-  };
-
-  const resend = async () => {
-    setResending(true);
-    for (const [id, choice] of Object.entries(unsent)) {
-      if ((await submitVote(id, choice)) !== 'failed') {
-        setUnsent(prev => Object.fromEntries(Object.entries(prev).filter(([key]) => key !== id)));
-      }
-    }
-    setResending(false);
-  };
+  // 共有シートは押した直後にしか開けないので、画像はボタンを押される前に作っておく
+  useEffect(() => {
+    if (!showResult) return;
+    let alive = true;
+    renderChallengeCard(answers).then(async canvas => {
+      const file = await cardToFile(canvas);
+      if (alive) setCard({ url: canvas.toDataURL('image/png'), file });
+    });
+    return () => { alive = false; };
+  }, [showResult, answers]);
 
   const shareUrl = `${CHALLENGE.url}?a=${encodeAnswers(answers)}`;
   const shareText = [
@@ -129,14 +78,13 @@ export const ChallengePage: React.FC<ChallengePageProps> = ({ userVotes, onVote,
   );
 
   const shareWithImage = async () => {
-    const file = await cardToFile(renderChallengeCard(answers));
-    if (!file) return;
+    if (!card?.file) return;
     try {
-      await navigator.share({ files: [file], text: `${shareText}\n${shareUrl}` });
+      await navigator.share({ files: [card.file], text: `${shareText}\n${shareUrl}` });
     } catch { /* 共有シートを閉じただけ */ }
   };
-  const canShareImage = typeof navigator.canShare === 'function'
-    && navigator.canShare({ files: [new File([''], 'card.png', { type: 'image/png' })] });
+  const canShareImage = Boolean(card?.file) && typeof navigator.canShare === 'function'
+    && navigator.canShare({ files: [card!.file!] });
 
   const copyLink = async () => {
     try {
@@ -155,110 +103,119 @@ export const ChallengePage: React.FC<ChallengePageProps> = ({ userVotes, onVote,
   if (current) {
     const number = CHALLENGE.questions.indexOf(current) + 1;
     return (
-      <section className="challenge">
-        <div className="challenge-progress">
+      <section className="play" style={{ background: CHALLENGE_ART[current.id]?.field }}>
+        <div className="play-progress">
           <span>第{number}問 / {CHALLENGE.questions.length}問</span>
-          <progress max={CHALLENGE.questions.length} value={number - 1} aria-label="進み具合" />
+          <progress max={CHALLENGE.questions.length} value={answeredCount} aria-label="答えた数" />
         </div>
-        <h1 ref={headingRef} tabIndex={-1} className="challenge-question">{current.question}</h1>
-        <p className="challenge-context">{current.context}</p>
-        <div className="challenge-choices">
-          <button className="challenge-yes" onClick={() => answer(current, 'YES')}>YES</button>
-          <button className="challenge-no" onClick={() => answer(current, 'NO')}>NO</button>
+        <div className="play-art" key={current.id}><ChallengeArt id={current.id} /></div>
+        <div className="play-body">
+          <h1 ref={headingRef} tabIndex={-1}>{keepTogether(current.question)}</h1>
+          <p>{current.context}</p>
+          <div className="yesno">
+            <button className="yes" onClick={() => challenge.answer(current, 'YES')}>YES</button>
+            <button className="no" onClick={() => challenge.answer(current, 'NO')}>NO</button>
+          </div>
+          <p className="ask-note">{current.criterion}判定は{current.source}によります。答えは1問につき1回で、あとから変えられません。</p>
+          <button className="textlink" onClick={() => setSkipped(prev => [...prev, current.id])}>この問いをとばす</button>
         </div>
-        <p className="challenge-criterion">{current.criterion}判定は{current.source}によります。</p>
-        <button className="challenge-link" onClick={() => setSkipped(prev => [...prev, current.id])}>この問いをとばす</button>
-        <p className="challenge-note">答えは1問につき1回です。あとから変えられません。</p>
       </section>
     );
   }
 
   if (showResult) {
     return (
-      <section className="challenge challenge-wide">
-        <h1 ref={headingRef} tabIndex={-1} className="challenge-title">
+      <section className="result">
+        <h1 ref={headingRef} tabIndex={-1}>
           {judged.length > 0 ? `${judged.length}問中${correct}問、的中` : '予想カードができました'}
         </h1>
         {friend && compared.length > 0 && (
-          <p className="challenge-friend">友だちと{compared.length}問中{matched}問が同じ予想でした。</p>
+          <p className="friend">友だちと{compared.length}問中{matched}問が同じ予想でした。</p>
         )}
-        <img className="challenge-card" src={cardUrl} width={1200} height={675} alt="わたしの2027年予想カード" loading="lazy"
-          onError={e => { e.currentTarget.style.display = 'none'; }} />
-        <div className="challenge-actions">
-          <button className="challenge-primary" onClick={openX}>Xに投稿する</button>
-          {canShareImage && <button className="challenge-secondary" onClick={shareWithImage}>画像つきで共有</button>}
-          <a className="challenge-secondary" href={cardUrl} download="mirairadar-2027.png">画像を保存</a>
-          <button className="challenge-secondary" onClick={copyLink}>リンクをコピー</button>
+        <div className="result-card">
+          {card ? (
+            <img src={card.url} width={1200} height={675} alt="わたしの2027年予想カード" loading="lazy"
+              onError={e => { e.currentTarget.style.display = 'none'; }} />
+          ) : <p>カードを作っています…</p>}
         </div>
-        <p className="challenge-note" role="status">{notice || '共有リンクには10問の答えが入ります。開いた人は、自分の答えと比べられます。'}</p>
+        <div className="result-actions">
+          <button className="pill big" onClick={openX}>Xに投稿する</button>
+          {canShareImage && <button className="pill line" onClick={shareWithImage}>画像つきで共有</button>}
+          {card && <a className="pill line" href={card.url} download="mirairadar-2027.png">画像を保存</a>}
+          <button className="pill line" onClick={copyLink}>リンクをコピー</button>
+        </div>
+        <p role="status">{notice || '共有リンクには10問の答えが入ります。開いた人は、自分の答えと比べられます。'}</p>
 
-        {Object.keys(unsent).length > 0 && (
-          <div className="challenge-warning" role="alert">
-            <p>{Object.keys(unsent).length}問の答えを送信できませんでした。集計にはまだ入っていません。</p>
-            <button className="challenge-secondary" onClick={resend} disabled={resending}>
-              {resending ? '送信中…' : 'もう一度送る'}
+        {challenge.unsentCount > 0 && (
+          <div className="notice" role="alert">
+            <p>{challenge.unsentCount}問の答えを送信できませんでした。集計にはまだ入っていません。</p>
+            <button className="pill" onClick={challenge.resend} disabled={challenge.resending}>
+              {challenge.resending ? '送信中…' : 'もう一度送る'}
             </button>
           </div>
         )}
 
-        <h2 className="challenge-subtitle">みんなの予想</h2>
-        <ul className="challenge-results">
+        <h2>みんなの予想</h2>
+        <ul className="result-list">
           {CHALLENGE.questions.map(q => {
             const tally = tallies[q.id];
             // 3票未満では割合を出さない（サイト全体と同じ基準）
             const percent = tally && tally.total >= 3 ? Math.round((tally.yes / tally.total) * 100) : null;
+            const given = answers[q.id];
             return (
               <li key={q.id}>
-                <span className={`challenge-badge ${(answers[q.id] || 'none').toLowerCase()}`}>{answers[q.id] || '未回答'}</span>
-                <span className="challenge-result-body">
+                <ChallengeArt id={q.id} />
+                <div>
                   <a href={`/market/${q.slug}`}>{q.question}</a>
+                  {percent !== null && <progress max={100} value={percent} aria-label={`YES ${percent}%`} />}
                   <span>
                     {percent === null
                       ? `集計中（${tally ? `${tally.total}票。` : ''}3票から割合を表示）`
                       : `YES ${percent}%（${tally.total}票）`}
                     {q.result && `　結果は${q.result}`}
                   </span>
-                  {percent !== null && <progress max={100} value={percent} aria-label={`YES ${percent}%`} />}
-                </span>
+                </div>
+                <b className={`stamp ${given ? given.toLowerCase() : 'none'}`}>{given || '未回答'}</b>
               </li>
             );
           })}
         </ul>
-        <div className="challenge-actions">
+        <div className="result-actions">
           {hasMoreToAnswer && (
-            <button className="challenge-primary" onClick={() => { setSkipped([]); setStarted(true); }}>とばした問いに答える</button>
+            <button className="pill" onClick={() => { setSkipped([]); setStarted(true); }}>とばした問いに答える</button>
           )}
-          <button className="challenge-secondary" onClick={onBack}>ほかの問いを見る</button>
+          <button className="pill line" onClick={onBack}>ほかの問いを見る</button>
         </div>
       </section>
     );
   }
 
   return (
-    <section className="challenge">
-      <h1 className="challenge-title">2027年、何が起きる？</h1>
-      <p className="challenge-lead">
-        大谷翔平のMVP、日経平均、猛暑、首相。10の問いにYESかNOで答えると、自分の予想カードができます。
-      </p>
+    <section className="intro">
+      <div className="intro-arts" aria-hidden="true">
+        {CHALLENGE.questions.map(q => <ChallengeArt key={q.id} id={q.id} />)}
+      </div>
+      <h1>2027年、<br />何が起きる？</h1>
+      <p>大谷翔平のMVP、日経平均、猛暑、首相。10の問いにYESかNOで答えると、自分の予想カードができます。</p>
       {friend && !closed && (
-        <p className="challenge-friend">友だちの予想が届いています。答え終わると、いくつ同じだったか分かります。</p>
+        <p className="friend">友だちの予想が届いています。答え終わると、いくつ同じだったか分かります。</p>
       )}
       {closed ? (
-        <p className="challenge-context">予想の受付は2027年1月31日で終わりました。</p>
-      ) : loadFailed ? (
-        <div className="challenge-warning" role="alert">
+        <p><b>予想の受付は2027年1月31日で終わりました。</b></p>
+      ) : challenge.loadFailed ? (
+        <div className="notice" role="alert">
           <p>問いを読み込めませんでした。通信状況を確かめて、もう一度お試しください。</p>
-          <button className="challenge-secondary" onClick={loadQuestions}>もう一度読み込む</button>
+          <button className="pill" onClick={challenge.loadQuestions}>もう一度読み込む</button>
         </div>
-      ) : openIds && !hasMoreToAnswer ? (
-        <p className="challenge-context">問いを準備しています。少し時間をおいて開き直してください。</p>
+      ) : ready && !hasMoreToAnswer ? (
+        <p><b>問いを準備しています。少し時間をおいて開き直してください。</b></p>
       ) : (
-        <button className="challenge-primary challenge-start" disabled={!openIds} onClick={() => setStarted(true)}>
-          {!openIds ? '読み込み中…' : answeredCount > 0 ? `続きから答える（残り${CHALLENGE.questions.length - answeredCount}問）` : '予想をはじめる'}
+        <button className="pill big" disabled={!ready} onClick={() => setStarted(true)}>
+          {!ready ? '読み込み中…' : answeredCount > 0 ? `続きから答える（残り${CHALLENGE.questions.length - answeredCount}問）` : '予想をはじめる'}
         </button>
       )}
-      <p className="challenge-note">無料、登録不要。お金やポイントは賭けません。受付は2027年1月31日まで、答え合わせは年末です。</p>
-      <button className="challenge-link" onClick={onBack}>トップへ戻る</button>
+      <p>無料、登録不要。お金やポイントは賭けません。受付は2027年1月31日まで、答え合わせは年末です。</p>
+      <button className="textlink" onClick={onBack}>トップへ戻る</button>
     </section>
   );
 };

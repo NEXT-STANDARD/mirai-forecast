@@ -1,14 +1,9 @@
 import { useState, useEffect, useCallback, lazy, Suspense, useRef } from 'react';
 import { Header } from './components/Header';
-import { TradingTerminal } from './components/TradingTerminal';
-import { MobileStickyVoteBar } from './components/MobileStickyVoteBar';
-import { EventModal } from './components/EventModal';
+import { HomePage } from './components/HomePage';
 import { OgpPreviewModal } from './components/OgpPreviewModal';
 import { ComplianceBanner } from './components/ComplianceBanner';
 import { ProposeTopicModal } from './components/ProposeTopicModal';
-import { SpreadRankingSection } from './components/SpreadRankingSection';
-import { FeaturedHeroSection } from './components/FeaturedHeroSection';
-import { AllMarketsGrid } from './components/AllMarketsGrid';
 import { OnboardingModal } from './components/OnboardingModal';
 import { EmbedModal } from './components/EmbedModal';
 import { DataExportModal } from './components/DataExportModal';
@@ -34,7 +29,6 @@ import { INITIAL_EVENTS } from './data/initialEvents';
 import { fetchLivePolymarketMarkets, syncVotesFromSupabase } from './services/polymarketService';
 import { submitVote, type VoteOutcome } from './services/supabaseClient';
 import { CHALLENGE } from './services/challengeService';
-import { ChallengeBanner } from './components/ChallengeBanner';
 import { cyberSound } from './utils/cyberSound';
 import type { MarketItem, CategoryType, StreakData } from './types';
 
@@ -52,9 +46,8 @@ export function App() {
     );
   }
 
-  const [selectedCategory, setSelectedCategory] = useState<CategoryType>('trending');
+  const [selectedCategory, setSelectedCategory] = useState<CategoryType>('all');
   const [events, setEvents] = useState<MarketItem[]>(INITIAL_EVENTS);
-  const [selectedModalEvent, setSelectedModalEvent] = useState<MarketItem | null>(null);
   const [selectedShareEvent, setSelectedShareEvent] = useState<MarketItem | null>(null);
   const [selectedEmbedEvent, setSelectedEmbedEvent] = useState<MarketItem | null>(null);
   const [selectedDataExportEvent, setSelectedDataExportEvent] = useState<MarketItem | null>(null);
@@ -79,15 +72,9 @@ export function App() {
     window.scrollTo({ top: 0 });
   };
 
-  // 初回オンボーディング表示判定
-  const [isOnboardingOpen, setIsOnboardingOpen] = useState(() => {
-    try {
-      return !localStorage.getItem('mirairadar_onboarded');
-    } catch {
-      return false;
-    }
-  });
-  
+  // 使い方の説明。初回に自動では開かず、フッターの「使い方」から開く
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
+
   // 📖 ガイド記事ページルーティング (/guide/:slug) - 末尾スラッシュ完全耐性
   const [guideSlug, setGuideSlug] = useState<string | null>(() => {
     if (typeof window === 'undefined') return null;
@@ -202,8 +189,8 @@ export function App() {
       totalVotedDays: 1,
     };
   });
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [activeTopicId, setActiveTopicId] = useState<string | null>(null);
+  // 初回の取得が終わったか。終わるまでは、銘柄ページの URL でトップを出さない
+  const [hasLoaded, setHasLoaded] = useState(false);
 
   // URL 履歴管理
   const handleOpenAbout = () => {
@@ -443,10 +430,15 @@ export function App() {
     setIsAiConnectorOpen(false);
     setIsDevelopersOpen(false);
     setIsForecastHubOpen(false);
-    setSelectedCategory('trending');
-    setActiveTopicId(null);
+    setSelectedCategory('all');
     window.history.pushState({}, '', '/');
+    rerenderOnNavigation(n => n + 1);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleOpenQuestions = () => {
+    if (window.location.pathname !== '/') handleGoHome();
+    requestAnimationFrame(() => document.getElementById('questions')?.scrollIntoView());
   };
 
   // ブラウザの戻る・進む (popstate) の監視
@@ -648,7 +640,6 @@ export function App() {
 
   // 1. Polymarket API ＆ Supabase データの完全自動同期
   const loadMarketData = useCallback(async () => {
-    setIsRefreshing(true);
     try {
       const liveItems = await fetchLivePolymarketMarkets();
       const baseItems = liveItems.length > 0 ? liveItems : INITIAL_EVENTS;
@@ -667,13 +658,16 @@ export function App() {
         const targetSlug = pathname.replace('/topic/', '').trim();
         const matched = synced.find(e => e.slug === targetSlug || e.id === targetSlug);
         if (matched) {
-          setActiveTopicId(matched.id);
+          // 旧URL。いまは銘柄ページが同じ役割を持つ
+          const slug = matched.slug || matched.id;
+          window.history.replaceState({}, '', `/market/${encodeURIComponent(slug)}`);
+          setDetailMarketId(slug);
         }
       }
     } catch (err) {
       console.error('Error loading market data:', err);
     } finally {
-      setIsRefreshing(false);
+      setHasLoaded(true);
     }
   }, []);
 
@@ -704,20 +698,6 @@ export function App() {
   // 2. 掲載面（一覧・ランキング・統計）は is_listed の銘柄だけで構成する (Phase 2-A)。
   //    events 全体は詳細ページの解決に残す：観測対象外の銘柄も 404 にはしない。
   const listedEvents = events.filter((m) => m.isListed !== false);
-
-  // カテゴリー別フィルタリング（🔥人気急上昇対応）
-  const filteredEvents = listedEvents.filter((m) => {
-    if (selectedCategory === 'all') return true;
-    if (selectedCategory === 'trending') {
-      return m.isTrending || m.volume24hUsd > 80000 || Math.abs(m.probChange24h) >= 6;
-    }
-    return m.category === selectedCategory;
-  });
-
-  // 3. 実データ集計（掲載中の銘柄のみ）
-  const totalVolume = listedEvents.reduce((sum, item) => sum + item.totalVolumeUsd, 0);
-  const totalMarketsCount = listedEvents.length;
-  const totalJapanVotes = listedEvents.reduce((sum, item) => sum + item.japanVotes.total, 0);
 
   const handleVote = (eventId: string, choice: 'YES' | 'NO'): Promise<VoteOutcome> => {
     // N-54: 1銘柄につき1票。
@@ -806,36 +786,31 @@ export function App() {
     return ev && Boolean(ev.resolvedChoice);
   }).length;
 
-  const currentFocusedEvent = listedEvents.find(e => e.id === activeTopicId) || filteredEvents[0] || listedEvents[0];
+  const isMarketLoading = Boolean(detailMarketId) && !hasLoaded
+    && !events.some(e => e.id === detailMarketId || e.slug === detailMarketId);
+  // 新しい見た目にそろえたページ。残りのページは順に移す
+  const isNewLook = isChallengeOpen || !(
+    isAdminOpen || isAboutPageOpen || isTrackRecordOpen || guideSlug || isLetterPageOpen || isAiConnectorOpen
+    || isDevelopersOpen || isEmbedGuideOpen || isCreatorsOpen || isForecastHubOpen || detailMarketId
+  );
 
   return (
-    <div className="min-h-screen bg-primary pb-36 md:pb-12">
+    <div className={isNewLook ? 'site-new' : 'site-old min-h-screen bg-primary'}>
       <Header
-        selectedCategory={selectedCategory}
-        // チャレンジ中は一覧が無く、押しても何も起きないので絞り込みを出さない
-        onSelectCategory={isChallengeOpen ? undefined : setSelectedCategory}
-        onRefresh={loadMarketData}
-        isRefreshing={isRefreshing}
-        totalVolume={totalVolume}
-        totalMarketsCount={totalMarketsCount}
-        totalJapanVotes={totalJapanVotes}
-        onOpenLetter={handleOpenLetter}
+        onGoHome={handleGoHome}
+        onOpenQuestions={handleOpenQuestions}
         onOpenGuide={handleOpenGuide}
         onOpenAbout={handleOpenAbout}
         onOpenTrackRecord={handleOpenTrackRecord}
-        onGoHome={handleGoHome}
         onOpenPropose={() => setIsProposeModalOpen(true)}
         onOpenMyForecast={handleOpenForecastHub}
-        onOpenOnboarding={() => setIsOnboardingOpen(true)}
-        onOpenAiConnector={handleOpenAiConnector}
         userVotesCount={Object.keys(userVotes).length}
-        streakDays={streak.currentStreak}
         resolvedNotificationsCount={resolvedNotificationsCount}
       />
 
       {isChallengeOpen ? (
-        <Suspense fallback={<div className="container main-content py-16 text-center text-cyan-400 text-xs">読み込み中…</div>}>
-          <main className="container main-content">
+        <Suspense fallback={<main className="play-loading">読み込み中…</main>}>
+          <main>
             <ChallengePage userVotes={userVotes} onVote={handleVote} onBack={handleGoHome} />
           </main>
         </Suspense>
@@ -948,68 +923,21 @@ export function App() {
             />
           </main>
         </Suspense>
+      ) : isMarketLoading ? (
+        <main className="container main-content py-16 text-center text-slate-300 text-sm">読み込み中…</main>
       ) : (
-        <>
-          <main className="container main-content">
-            {/* N-59: トップページに h1 が無く、最初の見出しが銘柄タイトルの h2 だった。
-                視覚的にはヘッダーがブランドを担っているので、意味だけを補う。 */}
-            <h1 className="page-heading-sr">
-              未来レーダー ｜ 世界の集合知（Polymarket）と日本の世論を並べて見る
-            </h1>
-
-            <ChallengeBanner userVotes={userVotes} onOpen={handleOpenChallenge} />
-
-            {/* 証券会社風 プロトレーディングターミナル */}
-            <TradingTerminal
-              events={filteredEvents}
-              userVotes={userVotes}
-              onVote={handleVote}
-              onOpenModal={(event) => setSelectedModalEvent(event)}
-              onOpenShare={(event) => setSelectedShareEvent(event)}
-              activeEventId={activeTopicId}
-              onOpenPropose={() => setIsProposeModalOpen(true)}
-              onOpenDetail={handleOpenMarketDetail}
-            />
-
-            {/* 🎬 注目のシネマティック・オラクル（Featured Hero Cards） */}
-            <FeaturedHeroSection
-              events={listedEvents}
-              userVotes={userVotes}
-              onSelectEvent={handleOpenMarketDetail}
-            />
-
-            {/* ⚡ 注目の世論スプレッド乖離ランキング（キラー第1弾） */}
-            <SpreadRankingSection
-              events={listedEvents}
-              userVotes={userVotes}
-              onVote={handleVote}
-              onSelectEvent={handleOpenMarketDetail}
-              onOpenDetail={handleOpenMarketDetail}
-              onOpenShare={(event) => setSelectedShareEvent(event)}
-            />
-
-            {/* 🎴 すべての観測銘柄（全銘柄カードグリッド ＆ 即時投票） */}
-            <AllMarketsGrid
-              events={listedEvents}
-              userVotes={userVotes}
-              selectedCategory={selectedCategory}
-              onSelectCategory={setSelectedCategory}
-              onVote={handleVote}
-              onSelectEvent={handleOpenMarketDetail}
-              onOpenDetail={handleOpenMarketDetail}
-            />
-          </main>
-
-          {/* モバイル用 固定フローティング投票バー */}
-          {currentFocusedEvent && (
-            <MobileStickyVoteBar
-              event={currentFocusedEvent}
-              userVote={userVotes[currentFocusedEvent.id] || null}
-              onVote={handleVote}
-              onOpenShare={(event) => setSelectedShareEvent(event)}
-            />
-          )}
-        </>
+        <main className="site-new">
+          <HomePage
+            events={listedEvents}
+            userVotes={userVotes}
+            onVote={handleVote}
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
+            onOpenDetail={handleOpenMarketDetail}
+            onOpenChallenge={handleOpenChallenge}
+            onOpenTrackRecord={handleOpenTrackRecord}
+          />
+        </main>
       )}
 
       {/* ユーザー提案モーダル */}
@@ -1017,18 +945,6 @@ export function App() {
         isOpen={isProposeModalOpen}
         onClose={() => setIsProposeModalOpen(false)}
         onOpenCreators={handleOpenCreators}
-      />
-
-      {/* 詳細分析モーダル */}
-      <EventModal
-        item={selectedModalEvent}
-        onClose={() => setSelectedModalEvent(null)}
-        userVote={selectedModalEvent ? userVotes[selectedModalEvent.id] || null : null}
-        onVote={handleVote}
-        onOpenShare={(item) => {
-          setSelectedModalEvent(null);
-          setSelectedShareEvent(item);
-        }}
       />
 
       {/* X シェアモーダル */}
@@ -1062,15 +978,11 @@ export function App() {
 
       {/* 🌟 初見オンボーディング・クイックガイドモーダル */}
       <OnboardingModal
-        isOpen={isOnboardingOpen && !isChallengeOpen}
+        isOpen={isOnboardingOpen}
         onClose={() => setIsOnboardingOpen(false)}
         onStartPredicting={() => {
           setIsOnboardingOpen(false);
-          const topEvent = events.find((e) => e.isTrending) || events[0];
-          if (topEvent) {
-            setActiveTopicId(topEvent.id);
-            setSelectedCategory('all');
-          }
+          handleOpenQuestions();
         }}
       />
 
@@ -1080,6 +992,8 @@ export function App() {
         onOpenDevelopers={handleOpenDevelopers}
         onOpenEmbedGuide={handleOpenEmbedGuide}
         onOpenCreators={handleOpenCreators}
+        onOpenLetter={handleOpenLetter}
+        onOpenOnboarding={() => setIsOnboardingOpen(true)}
         onOpenTerms={() => {
           setTermsTab('terms');
           setIsTermsOpen(true);
@@ -1098,7 +1012,7 @@ export function App() {
       />
 
       {/* 📱 PWA インストール ＆ WebPush 的中通知バナー */}
-      {!isChallengeOpen && <PwaInstallBanner />}
+      {!isNewLook && <PwaInstallBanner />}
 
       {/* ローカル開発用/管理者用 司令室アクセスボタン (開発環境またはキーボードショートカットで表示) */}
       {import.meta.env.DEV && !isAdminOpen && (
