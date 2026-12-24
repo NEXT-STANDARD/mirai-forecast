@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Activity, Zap, TrendingUp, TrendingDown } from 'lucide-react';
+import { findChallengeQuestion } from '../services/challengeService';
 import type { MarketItem } from '../types';
 import { supabase } from '../services/supabaseClient';
 
@@ -70,7 +71,7 @@ export const LiveTape: React.FC<LiveTapeProps> = ({ events = [] }) => {
 
     voteLogs.forEach((v) => {
       const ev = events.find((e) => e.id === v.event_id || e.slug === v.event_id);
-      const title = ev ? ev.titleJa : (String(v.event_id).length > 20 ? '注目観測銘柄' : `世論銘柄 [${v.event_id}]`);
+      const title = ev?.titleJa ?? findChallengeQuestion(String(v.event_id))?.question ?? (String(v.event_id).length > 20 ? '注目観測銘柄' : `世論銘柄 [${v.event_id}]`);
       const d = v.voted_at ? new Date(v.voted_at) : new Date();
       const timeStr = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
       realItems.push({

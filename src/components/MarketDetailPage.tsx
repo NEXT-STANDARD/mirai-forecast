@@ -21,6 +21,7 @@ import { MainTradingChart } from './MainTradingChart';
 import { OrderBookConsensus } from './OrderBookConsensus';
 import { NativeSponsorCard } from './NativeSponsorCard';
 import type { MarketItem } from '../types';
+import { CHALLENGE, findChallengeQuestion } from '../services/challengeService';
 import { applySeoMetadata } from '../utils/seoHelper';
 import { isDomesticEvent } from '../utils/polymarketOddsResolver';
 
@@ -67,6 +68,7 @@ export const MarketDetailPage: React.FC<MarketDetailPageProps> = ({
   // Phase 2-A: 観測対象外（is_listed=false）。決着でも削除でもないので、
   // ページは残して noindex + 告知バナーだけを出す。
   const isDelisted = item.isListed === false;
+  const challengeQuestion = findChallengeQuestion(item.id);
 
   // 銘柄ID/Slugの変更時（初回表示または別銘柄への切り替え時）のみ上部にスクロールする
   // 30秒ごとの自動ポーリング更新（データ最新化）で勝手にトップへ巻き戻されるUX阻害を完全防止
@@ -182,9 +184,18 @@ export const MarketDetailPage: React.FC<MarketDetailPageProps> = ({
           role="note"
           className="mb-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm leading-relaxed text-amber-200"
         >
-          <strong>【観測対象外】</strong>
-          この銘柄は現在、未来レーダーの定点観測（厳選20銘柄）の対象外です。
-          決着した、という意味ではありません。記録のためページは残しています。
+          {challengeQuestion ? (
+            <>
+              2027年予想チャレンジの1問です。
+              <a href={CHALLENGE.path} className="ml-1 font-bold underline">10問に答えて予想カードをつくる</a>
+            </>
+          ) : (
+            <>
+              <strong>【観測対象外】</strong>
+              この銘柄は現在、未来レーダーの定点観測（厳選20銘柄）の対象外です。
+              決着した、という意味ではありません。記録のためページは残しています。
+            </>
+          )}
         </div>
       )}
       {/* パンくず ＆ 戻るバー */}
@@ -294,7 +305,7 @@ export const MarketDetailPage: React.FC<MarketDetailPageProps> = ({
                   <span className="pill-sub">/ {negativeLabel(item)} {100 - item.worldProbYes}%</span>
                 </div>
               )}
-              {item.japanVotes.total > 0 && (
+              {hasConsensus && (
                 <div className="hero-odd-pill japan">
                   <span className="pill-label">🇯🇵 世論:</span>
                   <span className="pill-val">{item.japanVotes.percentYes}%</span>
@@ -424,8 +435,8 @@ export const MarketDetailPage: React.FC<MarketDetailPageProps> = ({
           <div className="header-stat-box">
             <span className="stat-sub">日本世論支持率</span>
             <span className="stat-main text-emerald-400">
-              {item.japanVotes.total > 0 ? `YES ${item.japanVotes.percentYes}%` : '受付中 (0票)'}
-              {item.japanVotes.total > 0 && <span className="stat-sub-prob"> ({item.japanVotes.total}票)</span>}
+              {hasConsensus ? `YES ${item.japanVotes.percentYes}%` : '集計中'}
+              <span className="stat-sub-prob"> ({item.japanVotes.total}票)</span>
             </span>
           </div>
 
@@ -632,7 +643,9 @@ export const MarketDetailPage: React.FC<MarketDetailPageProps> = ({
               <div className="rule-item">
                 <strong>結果の判定:</strong>
                 <p>
-                  締切（{item.endDate ? item.endDate.split('T')[0] : '未定'}）の後に結果を判定して記録する仕組みは、いまはありません。締切を過ぎると投票の受付を終えます。
+                  {challengeQuestion
+                    ? `${challengeQuestion.criterion}判定は${challengeQuestion.source}によります。結果は予想チャレンジのページで発表します。`
+                    : `締切（${item.endDate ? item.endDate.split('T')[0] : '未定'}）の後に結果を判定して記録する仕組みは、いまはありません。締切を過ぎると投票の受付を終えます。`}
                 </p>
               </div>
               <div className="rule-compliance-note">

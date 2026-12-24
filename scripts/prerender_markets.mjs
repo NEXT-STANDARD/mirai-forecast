@@ -441,7 +441,10 @@ async function prerenderAll() {
 
       // Phase 2-A: 観測対象外の説明はランタイムのバナーだけでなく静的シェルにも置く。
       // JS を実行しない読者・クローラーにも状態が伝わり、noindex の理由が本文で読める
-      const delistedNote = event.is_listed === false
+      const isChallengeQuestion = challenge.questions.some(q => q.id === String(event.id));
+      const delistedNote = isChallengeQuestion
+        ? '2027年予想チャレンジの1問です。 '
+        : event.is_listed === false
         ? '【観測対象外】この銘柄は現在、未来レーダーの定点観測（厳選20銘柄）の対象外です。決着した、という意味ではありません。記録のためページを残しています。 '
         : '';
       html = injectStaticBody(html, staticBody({
