@@ -14,7 +14,7 @@ import { postOnX } from '../utils/postOnX';
 
 interface TrackRecord {
   generatedAt: string;
-  summary: { worldScored: number; skipped?: { noHistory: number }; japanScored: number; japanHits: number; japanAccuracy: number | null };
+  summary: { worldScored: number; japanScored: number; japanHits: number; japanAccuracy: number | null };
   breakdown: Record<string, { n: number; hits: number; accuracy: number }>;
   calibration: { band: string; n: number; happenedRate: number }[];
   records: {
@@ -188,7 +188,7 @@ export const TrackRecordPage: React.FC = () => {
               <h3>決着した問いはすべて残す</h3>
               <p>
                 絞り込み（2026年8月）で掲載をやめた形の問いも、決着した事実ごと残します。
-                {data.summary.skipped && `ただし、24時間前の価格の記録を取得できなかった${data.summary.skipped.noHistory}問は採点できないため、上の数字に入っていません。`}
+                ただし、24時間前の価格の記録を取得できなかった問いは採点できないため、上の数字に入っていません。
               </p>
               <h3>Polymarket の成績であって、未来レーダーの予測ではない</h3>
               <p>確かめているのは「世界のリアルマネーが言う確率は信用に足るか」です。</p>
