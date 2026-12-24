@@ -26,7 +26,7 @@ body:has(> #root > .site-new)::after { content: none; }   /* 旧デザインの�
 :is(.site-new, .site-header, .site-footer) :is(a, button, input, select, [tabindex]):focus-visible {
   outline: 4px solid var(--blue) !important; outline-offset: 3px !important; border-radius: 8px;
 }
-.site-footer :is(a, button):focus-visible { outline-color: var(--yellow) !important; }
+.site-footer .site-footer-links :is(a, button):focus-visible { outline-color: var(--yellow) !important; }
 .site-new :is(h1, h2)[tabindex='-1']:focus-visible, .site-new :is(h1, h2)[tabindex='-1']:focus { outline: none !important; box-shadow: none !important; }   /* index.css の :focus-visible にも勝たせる */
 
 /* 青い面と赤い面、黒い面では、青い枠が見えない */
