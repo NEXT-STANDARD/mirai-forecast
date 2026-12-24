@@ -78,7 +78,7 @@ body:has(> #root > .site-new)::after { content: none; }   /* 旧デザインの�
 }
 
 /* ---------- トップ：1画面目 ---------- */
-.hero { position: relative; height: clamp(660px, 57vw, 960px); overflow: hidden; }
+.hero { position: relative; height: clamp(660px, min(57vw, 100svh - 69px), 960px); overflow: hidden; }
 .site-new .hero h1 { position: absolute; left: 4.5%; top: 9%; font-size: min(13vw, 190px); line-height: 1.12; letter-spacing: -.03em; white-space: nowrap; }
 .hero-lead { position: absolute; left: 5%; bottom: calc(6% + 122px); width: 31%; min-width: 320px; font-size: 18px; font-weight: 700; line-height: 1.75; }
 .hero-action { position: absolute; left: 5%; bottom: 5%; width: 31%; min-width: 320px; }
