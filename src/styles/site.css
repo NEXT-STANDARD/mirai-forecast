@@ -27,7 +27,7 @@ body:has(> #root > .site-new)::after { content: none; }   /* 旧デザインの�
   outline: 4px solid var(--blue); outline-offset: 3px; border-radius: 8px;
 }
 .site-footer :is(a, button):focus-visible { outline-color: var(--yellow); }
-.site-new :is(h1, h2)[tabindex='-1']:focus { outline: none; }
+.site-new :is(h1, h2)[tabindex='-1']:focus { outline: none !important; box-shadow: none !important; }   /* index.css の :focus-visible にも勝たせる */
 
 /* ---------- 部品 ---------- */
 .site-new .pill {
