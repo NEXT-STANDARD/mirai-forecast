@@ -812,7 +812,8 @@ export function App() {
     <div className="min-h-screen bg-primary pb-36 md:pb-12">
       <Header
         selectedCategory={selectedCategory}
-        onSelectCategory={setSelectedCategory}
+        // チャレンジ中は一覧が無く、押しても何も起きないので絞り込みを出さない
+        onSelectCategory={isChallengeOpen ? undefined : setSelectedCategory}
         onRefresh={loadMarketData}
         isRefreshing={isRefreshing}
         totalVolume={totalVolume}
