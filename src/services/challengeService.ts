@@ -24,6 +24,9 @@ export const CHALLENGE = {
   questions: challengeData.questions as ChallengeQuestion[],
 };
 
+export const findChallengeQuestion = (eventId: string): ChallengeQuestion | undefined =>
+  CHALLENGE.questions.find(q => q.id === eventId);
+
 export const isEntryClosed = (now = Date.now()): boolean =>
   now > new Date(CHALLENGE.entryDeadline).getTime();
 
