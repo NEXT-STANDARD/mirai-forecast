@@ -1,0 +1,28 @@
+name: MiraiRadar Seed Challenge Questions (予想チャレンジの設問登録)
+
+# 手動でだけ動かす。既定は dry-run で、apply に true を選んだときだけ本番 DB に行を足す
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: '本番 DB に登録する（false なら確認だけ）'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Seed questions
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/seed_challenge_events.mjs ${{ inputs.apply && '--apply' || '' }}

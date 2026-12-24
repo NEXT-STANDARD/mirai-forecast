@@ -109,6 +109,9 @@ const isMissingColumnError = (err: { code?: string; message?: string } | null): 
 /** 一意制約に当たった＝既にこの銘柄へ投票済み。異常ではない。 */
 const isDuplicateVoteError = (err: { code?: string } | null): boolean => !!err && err.code === '23505';
 
+/** recorded = 新しい1票を記録した / duplicate = この端末は投票済み / failed = 記録できていない */
+export type VoteOutcome = 'recorded' | 'duplicate' | 'failed';
+
 /**
  * 日本人ユーザーの投票をSupabaseにリアルタイム送信
  *
@@ -117,9 +120,14 @@ const isDuplicateVoteError = (err: { code?: string } | null): boolean => !!err &
  *   記録できていないのに数字だけ動かすと、読者に嘘の世論を見せることになる。
  */
 export async function submitVoteToSupabase(eventId: string, choice: 'YES' | 'NO'): Promise<boolean> {
+  return (await submitVote(eventId, choice)) === 'recorded';
+}
+
+/** 「投票済み」と「送信失敗」を区別したい呼び出し側（予想チャレンジ）はこちらを使う */
+export async function submitVote(eventId: string, choice: 'YES' | 'NO'): Promise<VoteOutcome> {
   if (!supabaseAnonKey && !import.meta.env.VITE_SUPABASE_ANON_KEY) {
     console.warn('[Supabase] VITE_SUPABASE_ANON_KEY が未設定です');
-    return false;
+    return 'failed';
   }
 
   const base = {
@@ -143,14 +151,14 @@ export async function submitVoteToSupabase(eventId: string, choice: 'YES' | 'NO'
       ({ error } = await insert(base));
     }
 
-    if (isDuplicateVoteError(error)) return false;   // 二重投票は正常系。ただし新しい1票ではない
+    if (isDuplicateVoteError(error)) return 'duplicate';   // 二重投票は正常系。ただし新しい1票ではない
     if (error) {
       console.warn('[Supabase] 投票送信に失敗しました:', error.message);
-      return false;
+      return 'failed';
     }
-    return true;
+    return 'recorded';
   } catch (err) {
     console.warn('[Supabase] 投票送信中にネットワークエラー:', err);
-    return false;
+    return 'failed';
   }
 }

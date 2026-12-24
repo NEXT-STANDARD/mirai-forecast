@@ -69,6 +69,7 @@ async function buildSitemap() {
 
   // 2. 主要固定ページ ＆ 解説ガイド
   const staticPages = [
+    { path: '/challenge-2027', priority: '0.9', changefreq: 'daily' },
     { path: '/forecast', priority: '0.9', changefreq: 'always' },
     { path: '/rankings', priority: '0.9', changefreq: 'always' },
     { path: '/about', priority: '0.8', changefreq: 'weekly' },
