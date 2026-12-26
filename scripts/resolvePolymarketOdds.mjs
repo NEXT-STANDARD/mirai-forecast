@@ -162,6 +162,15 @@ export function matchTitledMarket(ev, dbTitleJa = '', dbTitleEn = '') {
   return { market: matchedMarket || null, isGenericBucket: false };
 }
 
+/** 取引中の選択肢のうち、確率が五分五分に最も近いもの。価格のあるものが無ければ先頭 */
+export function mostSplitMarket(ev) {
+  const distance = (m) => Math.abs(yesPercent(m) - 50);
+  const open = ev.markets.filter(m =>
+    m.closed !== true && m.active !== false && yesPercent(m) !== null
+    && !isDummyCandidate(m.groupItemTitle || m.question));
+  return open.sort((a, b) => distance(a) - distance(b))[0] || ev.markets[0];
+}
+
 /** 確率を出している側（outcomes[0]）の価格履歴を引くためのID。選択肢が何個あっても同じ取り方 */
 function firstTokenId(market) {
   try {

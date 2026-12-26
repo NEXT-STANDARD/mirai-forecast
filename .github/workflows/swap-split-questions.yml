@@ -1,0 +1,66 @@
+name: MiraiRadar Swap Listed Questions (意見の割れる問いへの入れ替え)
+
+# 問いの登録と掲載20件の選び直しを、週次を待たずに行う。
+# 既定と PR では確認だけ。手動実行で apply を true にしたときだけ本番 DB を更新する
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: '本番 DB に登録し、掲載を入れ替える（false なら確認だけ）'
+        type: boolean
+        default: false
+  pull_request:
+    branches: [main]
+    paths:
+      - scripts/split_questions.json
+      - scripts/seed_split_questions.mjs
+      - scripts/select_listed_events.mjs
+      - scripts/curation_rules.mjs
+      - .github/workflows/swap-split-questions.yml
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    if: ${{ !inputs.apply }}
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node scripts/seed_split_questions.mjs
+      - run: node scripts/select_listed_events.mjs --dry-run
+
+  apply:
+    if: ${{ inputs.apply && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: node scripts/seed_split_questions.mjs --apply
+      # 意図した一斉入れ替えなので、変更12件の安全弁は外す
+      - run: node scripts/select_listed_events.mjs --apply --force
+      # 探索枠の記録（翌週のチューニングが読む）
+      - name: Commit exploration record
+        run: |
+          git config user.name "mirai-observatory[bot]"
+          git config user.email "observatory@mirairadar.com"
+          git add docs/weekly/curation_params.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(listing): 掲載を意見の割れる問いに入れ替え"
+          git pull --rebase && git push

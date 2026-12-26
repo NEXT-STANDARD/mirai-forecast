@@ -22,6 +22,13 @@ export const SUBJECT_QUOTA = 2;      // 同じ主体（bitcoin / musk など）�
 // 目標構成：全体20銘柄のうち国内40%（8件）・厳選グローバル60%（12件）。
 export const GLOBAL_QUOTA = 12;
 export const DOMESTIC_QUOTA = 8;
+// 世界の予想がこの範囲にある問いを「意見が割れている」とみなし、掲載で優先する
+export const SPLIT_RANGE = [20, 80];
+export const isSplit = (probYes) => probYes >= SPLIT_RANGE[0] && probYes <= SPLIT_RANGE[1];
+// 締切までこれより短い問いは結果がほぼ見えているので、掲載では後回しにする
+export const MIN_DAYS_LEFT = 14;
+export const hasTimeLeft = (endDate) =>
+  !endDate || new Date(endDate).getTime() - Date.now() >= MIN_DAYS_LEFT * 86400000;
 
 // イベント名から日付・数値・定型語を落として「主体になりうる単語」を取り出す。
 // 主体の一覧は持たない。同じ単語が2回出たら3回目以降を採らない、という数え方にする。
@@ -30,7 +37,7 @@ export const DOMESTIC_QUOTA = 8;
 //  漏れても「少し多様性が下がる」だけで、誤った表示にはつながらない）
 const MONTHS = 'january|february|march|april|may|june|july|august|september|october|november|december';
 const STOP = new Set(('the and for will what hit out before any day next who win wins price above below ' +
-  'under over end enter reach signed into law flight test with from that this').split(' '));
+  'under over end enter reach signed into law flight test with from that this which released').split(' '));
 
 export function subjectWords(ev) {
   const t = String(ev.title || '')
