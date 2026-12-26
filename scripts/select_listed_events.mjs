@@ -23,7 +23,7 @@ import { isDomesticEvent } from './resolvePolymarketOdds.mjs';
 import { resolvePolymarketOdds } from './resolvePolymarketOdds.mjs';
 import {
   GLOBAL_QUOTA, DOMESTIC_QUOTA, SPORTS_QUOTA, SUBJECT_QUOTA,
-  subjectWords, curationReject, isSportsCandidate,
+  subjectWords, curationReject, isSportsCandidate, isSplit, hasTimeLeft,
 } from './curation_rules.mjs';
 import { loadParams, PARAMS_PATH } from './tune_curation_params.mjs';
 
@@ -172,21 +172,29 @@ async function main() {
     candidates.push({
       e, ev,
       n: n(e),
+      probYes: odds.probYes,
+      preferred: isSplit(odds.probYes) && hasTimeLeft(e.end_date),
       volume24h: dict.volume24h || ev.volume24hr || 0,
       isSports: isSportsCandidate(ev, ev.markets[0]),
       words: subjectWords(ev),
     });
   }
 
-  // 票数優先（読者が実際に反応した銘柄）、同点は24h出来高。カテゴリ重み（Loop 1 で学習）を乗じ、
+  // まず意見が割れていて締切まで余裕のある問い。足りないときだけ、残りを五分五分に近い順で補う。
+  // 割れている問いの中は、票数優先（読者が実際に反応した銘柄）、同点は24h出来高。カテゴリ重み（Loop 1 で学習）を乗じ、
   // そこに枠制約を重ねる。重みは [0.5, 2.0] に閉じているので、票の支配は崩れない
-  const scoreOf = (c) => (c.n * 1000 + c.volume24h / 1000) * W(c.e.category);
-  candidates.sort((a, b) => scoreOf(b) - scoreOf(a));
+  // 日本の読者向けに選んで登録した問い（split_questions.json）は、票1つぶん弱だけ上に置く
+  const picked = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'split_questions.json'), 'utf-8')).map(q => q.id));
+  const scoreOf = (c) => (c.n * 1000 + (picked.has(String(c.e.id)) ? 900 : 0) + c.volume24h / 1000) * W(c.e.category);
+  candidates.sort((a, b) =>
+    b.preferred - a.preferred ||
+    (a.preferred ? 0 : Math.abs(a.probYes - 50) - Math.abs(b.probYes - 50)) ||
+    scoreOf(b) - scoreOf(a));
   const regularGlobalQuota = globalQuota - EXPLORATION_SLOTS;
   let sportsTaken = 0;
   const wordSeen = new Map();
   for (const c of candidates) {
-    if (keepGlobal.length >= regularGlobalQuota) { dropGlobal.push({ e: c.e, why: `グローバル枠 ${regularGlobalQuota}件の枠外（票数・出来高・重み順）` }); continue; }
+    if (keepGlobal.length >= regularGlobalQuota) { dropGlobal.push({ e: c.e, why: `グローバル枠 ${regularGlobalQuota}件の枠外（世界の予想 ${c.probYes}%）` }); continue; }
     if (c.isSports && sportsTaken >= SPORTS_QUOTA) { dropGlobal.push({ e: c.e, why: `スポーツ枠 ${SPORTS_QUOTA}件の枠外` }); continue; }
     const hit = c.words.find(w => (wordSeen.get(w) || 0) >= SUBJECT_QUOTA);
     if (hit) { dropGlobal.push({ e: c.e, why: `同一主体の上限 ${SUBJECT_QUOTA}件超（${hit}）` }); continue; }
@@ -206,7 +214,7 @@ async function main() {
   if (EXPLORATION_SLOTS > 0) {
     const keptIds = new Set(keepGlobal.map(c => String(c.e.id)));
     const pool = candidates.filter(c =>
-      !keptIds.has(String(c.e.id)) && !(c.isSports && sportsTaken >= SPORTS_QUOTA));
+      c.preferred && !keptIds.has(String(c.e.id)) && !(c.isSports && sportsTaken >= SPORTS_QUOTA));
     // 通常選定で「落選」扱いになった銘柄を昇格させるので、落選リストから取り除く
     // （keep + drop = 母集団全数 の検算を守る）
     const promote = (c, isExploration) => {
@@ -230,17 +238,19 @@ async function main() {
   // ----------------------------------------------------------------------------
   // 国内：重複クラスタを束ね、各クラスタの代表を票数順に採る
   // ----------------------------------------------------------------------------
+  // 締切まで余裕のある問いを先に採る（年末締切の問いは、結果がほぼ見えたまま残っていた）
   const clusters = clusterDomestic(domestic);
   const reps = [];
   const dropDomestic = [];
   for (const c of clusters) {
-    const sorted = [...c].sort((a, b) => n(b) - n(a) || String(a.end_date).localeCompare(String(b.end_date)));
+    const sorted = [...c].sort((a, b) => hasTimeLeft(b.end_date) - hasTimeLeft(a.end_date) || n(b) - n(a) || String(a.end_date).localeCompare(String(b.end_date)));
     reps.push(sorted[0]);
     for (const dup of sorted.slice(1)) dropDomestic.push({ e: dup, why: `重複（代表: ${sorted[0].title_ja.slice(0, 22)}…）` });
   }
   // カテゴリ上限（params の手動ノブ）で多様性を確保しつつ票数順に採る。
   // 同数のタイはカテゴリ重み（Loop 1）→「締切が近い＝早く白黒がつく」→ 短い題名の順。
   reps.sort((a, b) =>
+    hasTimeLeft(b.end_date) - hasTimeLeft(a.end_date) ||
     n(b) - n(a) ||
     W(b.category) - W(a.category) ||
     String(a.end_date).localeCompare(String(b.end_date)) ||
@@ -248,7 +258,7 @@ async function main() {
   const keepDomestic = [];
   const catCount = new Map();
   for (const r of reps) {
-    if (keepDomestic.length >= domesticQuota) { dropDomestic.push({ e: r, why: `国内枠 ${domesticQuota}件の枠外（票数順）` }); continue; }
+    if (keepDomestic.length >= domesticQuota) { dropDomestic.push({ e: r, why: `国内枠 ${domesticQuota}件の枠外（締切の余裕・票数順）` }); continue; }
     const cat = r.category || 'other';
     if ((catCount.get(cat) || 0) >= domesticCategoryCap) { dropDomestic.push({ e: r, why: `カテゴリ ${cat} の上限${domesticCategoryCap}件超` }); continue; }
     catCount.set(cat, (catCount.get(cat) || 0) + 1);
@@ -260,7 +270,7 @@ async function main() {
   // ----------------------------------------------------------------------------
   const keeps = [
     ...keepDomestic.map(e => ({ id: String(e.id), title: e.title_ja, kind: '国内', n: n(e), end: String(e.end_date).slice(0, 10) })),
-    ...keepGlobal.map(c => ({ id: String(c.e.id), title: c.e.title_ja, kind: c.isExploration ? '🧪探索' : 'グローバル', n: c.n, end: String(c.e.end_date).slice(0, 10) })),
+    ...keepGlobal.map(c => ({ id: String(c.e.id), title: c.e.title_ja, kind: c.isExploration ? '🧪探索' : 'グローバル', n: c.n, prob: c.probYes, end: String(c.e.end_date).slice(0, 10) })),
   ];
   const drops = [
     ...dropDomestic.map(d => ({ id: String(d.e.id), title: d.e.title_ja, kind: '国内', n: n(d.e), why: d.why })),
@@ -274,7 +284,7 @@ async function main() {
   }
 
   console.log(`\n■ 残す ${keeps.length}件（国内 ${keepDomestic.length} ／ グローバル ${keepGlobal.length}）`);
-  for (const k of keeps) console.log(`  [${k.kind}] n=${k.n} 〜${k.end} ${k.title.slice(0, 46)}`);
+  for (const k of keeps) console.log(`  [${k.kind}] n=${k.n} 〜${k.end} ${k.prob == null ? '' : `世界${k.prob}% `}${k.title.slice(0, 46)}`);
   console.log(`\n■ 外す ${drops.length}件`);
   for (const d of drops) console.log(`  [${d.kind}] n=${d.n} ${d.title.slice(0, 36)} — ${d.why}`);
 

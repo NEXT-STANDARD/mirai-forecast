@@ -187,7 +187,7 @@ ${JSON.stringify(items.map(i => ({
   }
 }
 
-import { resolvePolymarketOdds } from './resolvePolymarketOdds.mjs';
+import { resolvePolymarketOdds, matchTitledMarket, mostSplitMarket } from './resolvePolymarketOdds.mjs';
 import { SPORTS_QUOTA, SUBJECT_QUOTA, GLOBAL_QUOTA, subjectWords, curationReject, isSportsCandidate } from './curation_rules.mjs';
 
 async function syncPolymarket() {
@@ -288,6 +288,11 @@ async function syncPolymarket() {
         : q;
     }
 
+    // 既存DBの日本語タイトル・カテゴリを先に読む（問う選択肢の決定、保持ガード、Gemini に送る行の絞り込みに使う）
+    // N-20類似の件数上限破綻を防ぐため range(0, 9999) を明示
+    const { data: existingRows } = await supabase.from('events').select('id, title_ja, title_en, category, is_active, is_listed').range(0, 9999);
+    const existingMap = new Map((existingRows || []).map(r => [r.id, r]));
+
     const candidateList = [];
     const curationRejects = [];
 
@@ -296,7 +301,13 @@ async function syncPolymarket() {
       const odds = resolvePolymarketOdds(ev);
       if (!odds) continue;
 
-      const market = ev.markets[0];
+      // 登録済みの行は、その行が問うている選択肢を見続ける。以前は常に先頭の選択肢の英語題名で上書きし、
+      // 日本語の問いと違う選択肢の確率が付くことがあった。新しい行は、予想が最も割れている選択肢を問いにする
+      const existing = existingMap.get(String(ev.id || ev.slug));
+      const titled = existing?.title_en && ev.markets.length > 1
+        ? matchTitledMarket(ev, existing.title_ja, existing.title_en).market
+        : null;
+      const market = titled || (existing ? ev.markets[0] : mostSplitMarket(ev));
       const titleLower = (ev.title + ' ' + (market.question || '')).toLowerCase();
 
       if (SENSITIVE_KEYWORDS.some(kw => titleLower.includes(kw))) continue;
@@ -335,7 +346,7 @@ async function syncPolymarket() {
       const volume24h = ev.volume24hr || 0;
       const jScore = calculateJRelevance(titleLower, volume24h);
 
-      const rawQuestion = rawQuestionOf(ev, market);
+      const rawQuestion = titled ? existing.title_en : rawQuestionOf(ev, market);
 
       const eventId = String(ev.id || ev.slug);
 
@@ -409,6 +420,8 @@ async function syncPolymarket() {
       '606422': { title: fedDecisionTitle('2026年10月'), category: 'economy' },
       '770450': { title: fedDecisionTitle('2026年12月'), category: 'economy' },
       '770451': { title: fedDecisionTitle('2027年1月'), category: 'economy' },
+      // 英語は 2027年6月30日までの退任を問うのに、日本語が「年内に」となっていた
+      '330222': { title: 'ピート・ヘグセス氏は2027年6月末までに国防長官を退くか？', category: 'politics' },
       '48802': { title: '米国は2026年末までに景気後退（リセッション）入りするか？', category: 'economy' },
       // 「↓ 60,000」は dip to（下落）の問いなのに「到達するか」と訳され、向きが消えていた (AR-21)
       '89502': (raw) => {
@@ -430,10 +443,6 @@ async function syncPolymarket() {
       };
     }
 
-    // 既存DBの日本語タイトル・カテゴリを先に読む（保持ガードと、Gemini に送る行の絞り込みの両方に使う）
-    // N-20類似の件数上限破綻を防ぐため range(0, 9999) を明示
-    const { data: existingRows } = await supabase.from('events').select('id, title_ja, category, is_active, is_listed').range(0, 9999);
-    const existingMap = new Map((existingRows || []).map(r => [r.id, r]));
 
     // AR-5: Gemini に送るのは、題名を作る必要がある行だけ（訂正表にも無く、既存の題名も綺麗でない行）。
     //   AI 分析欄の出力は cron から戻らない（AR-25）ので、綺麗な題名を持つ行を毎回送っても使われない
