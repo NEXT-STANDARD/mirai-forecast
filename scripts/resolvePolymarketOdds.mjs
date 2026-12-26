@@ -162,6 +162,14 @@ export function matchTitledMarket(ev, dbTitleJa = '', dbTitleEn = '') {
   return { market: matchedMarket || null, isGenericBucket: false };
 }
 
+const DATE_OPTION = /^(?:january|february|march|april|may|june|july|august|september|october|november|december)\b/i;
+/**
+ * 問いの締切。「…までに？」のように選択肢が日付のイベントは、選択肢ごとに締切が違うのでその選択肢の値を使う。
+ * それ以外はイベントの値（選択肢の endDate は清算日で、試合日や投票日とずれることがある）
+ */
+export const deadlineOf = (ev, market) =>
+  (DATE_OPTION.test((market?.groupItemTitle || '').trim()) && market.endDate) || ev.endDate || market?.endDate;
+
 /** 取引中の選択肢のうち、確率が五分五分に最も近いもの。価格のあるものが無ければ先頭 */
 export function mostSplitMarket(ev) {
   const distance = (m) => Math.abs(yesPercent(m) - 50);

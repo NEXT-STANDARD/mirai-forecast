@@ -10,7 +10,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createClient } from '@supabase/supabase-js';
-import { resolvePolymarketOdds } from './resolvePolymarketOdds.mjs';
+import { resolvePolymarketOdds, deadlineOf } from './resolvePolymarketOdds.mjs';
 import { curationReject } from './curation_rules.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
@@ -63,7 +63,7 @@ for (const q of questions.filter(q => !existingIds.has(q.id))) {
     category: q.category,
     category_label: CATEGORY_LABELS[q.category],
     icon_url: ev.image || ev.icon || '',
-    end_date: ev.endDate,
+    end_date: deadlineOf(ev, market),
     is_active: true,
     is_listed: false,
     updated_at: new Date().toISOString(),

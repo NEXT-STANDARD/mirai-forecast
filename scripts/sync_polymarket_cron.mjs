@@ -187,7 +187,7 @@ ${JSON.stringify(items.map(i => ({
   }
 }
 
-import { resolvePolymarketOdds, matchTitledMarket, mostSplitMarket } from './resolvePolymarketOdds.mjs';
+import { resolvePolymarketOdds, matchTitledMarket, mostSplitMarket, deadlineOf } from './resolvePolymarketOdds.mjs';
 import { SPORTS_QUOTA, SUBJECT_QUOTA, GLOBAL_QUOTA, subjectWords, curationReject, isSportsCandidate } from './curation_rules.mjs';
 
 async function syncPolymarket() {
@@ -837,8 +837,9 @@ export const AI_INSIGHTS_MASTER: Record<string, AiInsightData> = ${JSON.stringif
       if (override) logOverride(c.id, existing, titleJa, finalCat);
 
       // 締切はイベント単位の値を優先する。markets[0].endDate は多肢イベントでは
-      // 先頭候補の清算日で、イベント自体の締切（試合日・投票日）とずれる（第12回 N-42）
-      const endDateStr = c.ev?.endDate || c.market.endDate || '2026-12-31';
+      // 先頭候補の清算日で、イベント自体の締切（試合日・投票日）とずれる（第12回 N-42）。
+      // 選択肢が日付のときだけ、問うている選択肢の締切にする
+      const endDateStr = deadlineOf(c.ev, c.market) || '2026-12-31';
       const isExpired = new Date(endDateStr) < new Date();
       // 日本語判定は接頭辞を除いた本文で行う。「経済・市場予測: Will …」のように
       // 接頭辞だけが日本語だと、英語のまま公開されるフェイルセーフの穴になる（第12回 N-41）
@@ -917,7 +918,7 @@ export const AI_INSIGHTS_MASTER: Record<string, AiInsightData> = ${JSON.stringif
         const selectedIds = new Set(selectedRecords.map(r => String(r.id)));
         const eventById = new Map(allEvents.map(e => [String(e.id), e]));
         const { data: staleRows } = await supabase
-          .from('events').select('id, slug, title_ja, question_en, end_date, category').eq('is_active', true).range(0, 9999);
+          .from('events').select('id, slug, title_ja, title_en, question_en, end_date, category').eq('is_active', true).range(0, 9999);
         const refreshRecords = [];
         const overrideRecords = [];
         for (const row of (staleRows || [])) {
@@ -941,7 +942,8 @@ export const AI_INSIGHTS_MASTER: Record<string, AiInsightData> = ${JSON.stringif
           const m0 = (ev.markets || [])[0];
           const isMulti = (ev.markets || []).length > 1;
           const nextQuestionEn = isMulti && ev.title ? ev.title : (m0?.question || ev.title || row.question_en);
-          const nextEndDate = ev.endDate || m0?.endDate || row.end_date;
+          const asked = isMulti && row.title_en ? matchTitledMarket(ev, row.title_ja, row.title_en).market : m0;
+          const nextEndDate = deadlineOf(ev, asked) || row.end_date;
           const changed = nextQuestionEn !== row.question_en || String(nextEndDate).slice(0, 10) !== String(row.end_date).slice(0, 10);
           if (!changed) continue;
           refreshRecords.push({ id: row.id, question_en: nextQuestionEn, end_date: nextEndDate, updated_at: new Date().toISOString() });
