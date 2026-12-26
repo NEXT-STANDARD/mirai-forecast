@@ -183,7 +183,9 @@ async function main() {
   // まず意見が割れていて締切まで余裕のある問い。足りないときだけ、残りを五分五分に近い順で補う。
   // 割れている問いの中は、票数優先（読者が実際に反応した銘柄）、同点は24h出来高。カテゴリ重み（Loop 1 で学習）を乗じ、
   // そこに枠制約を重ねる。重みは [0.5, 2.0] に閉じているので、票の支配は崩れない
-  const scoreOf = (c) => (c.n * 1000 + c.volume24h / 1000) * W(c.e.category);
+  // 日本の読者向けに選んで登録した問い（split_questions.json）は、票1つぶん弱だけ上に置く
+  const picked = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, 'split_questions.json'), 'utf-8')).map(q => q.id));
+  const scoreOf = (c) => (c.n * 1000 + (picked.has(String(c.e.id)) ? 900 : 0) + c.volume24h / 1000) * W(c.e.category);
   candidates.sort((a, b) =>
     b.preferred - a.preferred ||
     (a.preferred ? 0 : Math.abs(a.probYes - 50) - Math.abs(b.probYes - 50)) ||

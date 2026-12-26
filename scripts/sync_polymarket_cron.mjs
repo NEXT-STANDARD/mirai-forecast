@@ -420,6 +420,8 @@ async function syncPolymarket() {
       '606422': { title: fedDecisionTitle('2026年10月'), category: 'economy' },
       '770450': { title: fedDecisionTitle('2026年12月'), category: 'economy' },
       '770451': { title: fedDecisionTitle('2027年1月'), category: 'economy' },
+      // 英語は 2027年6月30日までの退任を問うのに、日本語が「年内に」となっていた
+      '330222': { title: 'ピート・ヘグセス氏は2027年6月末までに国防長官を退くか？', category: 'politics' },
       '48802': { title: '米国は2026年末までに景気後退（リセッション）入りするか？', category: 'economy' },
       // 「↓ 60,000」は dip to（下落）の問いなのに「到達するか」と訳され、向きが消えていた (AR-21)
       '89502': (raw) => {
