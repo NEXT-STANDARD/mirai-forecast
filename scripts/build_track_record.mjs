@@ -64,6 +64,8 @@ const parseJson = (x) => {
 
 /** 決着結果を読む。outcomePrices が ["1","0"] なら outcome[0] 側が的中。 */
 function resolveOutcome(market) {
+  // 価格が 0/1 に近いだけの取引中の市場は、まだ結果が出ていない
+  if (market?.closed !== true) return null;
   const prices = parseJson(market?.outcomePrices);
   const outcomes = parseJson(market?.outcomes);
   if (!Array.isArray(prices) || prices.length < 2) return null;
@@ -139,10 +141,16 @@ async function main() {
   const skipped = { api: 0, unresolved: 0, noHistory: 0, noMarket: 0, noTarget: 0 };
 
   // まだ公開記録に無い銘柄（新しく決着したもの）は、期間指定で履歴を取ってよい。
-  // 既存の記録は --rescore-closed を付けたときだけ取り直す（公開記録を黙って書き換えない）
+  // 既存の記録は --rescore-closed を付けたときだけ取り直す（公開記録を黙って書き換えない）。
+  // 例外は、取引が終わる前に載せてしまった記録。決着したあとに一度だけ採点し直す
   let publishedIds = new Set();
   try {
-    if (fs.existsSync(OUT)) publishedIds = new Set((JSON.parse(fs.readFileSync(OUT, 'utf-8')).records || []).map(r => String(r.id)));
+    if (fs.existsSync(OUT)) {
+      const prev = JSON.parse(fs.readFileSync(OUT, 'utf-8'));
+      publishedIds = new Set((prev.records || [])
+        .filter(r => !r.provisional && (!r.closedAt || r.closedAt <= prev.generatedAt))
+        .map(r => String(r.id)));
+    }
   } catch {}
 
   for (const e of closed) {
@@ -247,6 +255,8 @@ async function main() {
       const prev = JSON.parse(fs.readFileSync(OUT, 'utf-8'));
       const newIds = new Set(records.map(r => String(r.id)));
       const carried = (prev.records || []).filter(r => !newIds.has(String(r.id)));
+      // 取引が終わる前に載せた記録には印を付け、決着が確認できる週まで採点し直しの対象に残す
+      for (const r of carried) if (!publishedIds.has(String(r.id))) r.provisional = true;
       if (carried.length > 0) {
         records.push(...carried);
         console.log(`  ♻️ 過去記録の引き継ぎ   : ${carried.length}件（今回の走査に現れなかった採点済み記録を保持）`);
