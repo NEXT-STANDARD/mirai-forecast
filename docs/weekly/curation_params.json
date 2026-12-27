@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-20",
+ "updatedAt": "2026-12-27",
  "domesticQuota": 8,
  "domesticCategoryCap": 2,
  "categoryWeights": {
@@ -10,8 +10,8 @@
   "entertainment": 1
  },
  "exploration": {
-  "id": "507875",
-  "since": "2026-12-26",
+  "id": "876500",
+  "since": "2026-12-27",
   "baselineVotes": 0
  },
  "explorationHistory": [
@@ -57,17 +57,10 @@
   }
  ],
  "lastTuning": {
-  "date": "2026-12-20",
+  "date": "2026-12-27",
   "skipped": "週の増分票 0票 < 最低 10票（ノイズに適合しない）",
   "changes": [],
   "totalGained": 0,
-  "exploration": {
-   "id": "73130",
-   "title": "米国は2027年までにイラン本土へ直接侵攻するのか？",
-   "since": "2026-12-13",
-   "gained": 0,
-   "medianOfRegulars": 0,
-   "verdict": "even"
-  }
+  "exploration": null
  }
 }
